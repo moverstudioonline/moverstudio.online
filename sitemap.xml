@@ -2,13 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://moverstudio.online/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/izrabotka-na-sait.html</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -30,25 +30,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
-  <url>
-    <loc>https://moverstudio.online/izrabotka-na-sait-plovdiv.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://moverstudio.online/izrabotka-na-sait-varna.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://moverstudio.online/izrabotka-na-sait-burgas.html</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
+<url>
     <loc>https://moverstudio.online/korporativen-sait.html</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>weekly</changefreq>
@@ -56,7 +38,7 @@
   </url>
   <url>
     <loc>https://moverstudio.online/html-sait.html</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -68,13 +50,13 @@
   </url>
   <url>
     <loc>https://moverstudio.online/wordpress-alternativa.html</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/calculator.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -86,7 +68,7 @@
   </url>
   <url>
     <loc>https://moverstudio.online/case-studies.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -98,49 +80,67 @@
   </url>
   <url>
     <loc>https://moverstudio.online/about.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://moverstudio.online/obshti-usloviya.html</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://moverstudio.online/privacy.html</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://moverstudio.online/blog/</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://moverstudio.online/blog/gsc-rezultati-html-proekti-2026-12.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://moverstudio.online/blog/baven-lending-krade-ads-byudzhet-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/kolko-struva-izrabotka-na-sait-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/html-saitove-google-search-console-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/landing-page-google-ads-facebook-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/korporativen-sait-vs-vizitka-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/multi-location-seo-html-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
@@ -152,37 +152,37 @@
   </url>
   <url>
     <loc>https://moverstudio.online/blog/sait-vizitka-portfolio-malk-biznes-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/wordpress-malak-biznes-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/zashto-wordpress-e-baven.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/blog/5-prichini-da-napusnesh-wordpress-dnes.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/faq.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://moverstudio.online/services/</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

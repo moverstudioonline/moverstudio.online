@@ -6,6 +6,11 @@
 # Enable RewriteEngine
 RewriteEngine On
 
+# Чужд Host не получава сайта (лог: www.moverstudio.online.patna-pomosht-kostinbrod.bg → 200).
+RewriteCond %{HTTP_HOST} !^(www\.)?moverstudio\.online(:[0-9]+)?$ [NC]
+RewriteCond %{HTTP_HOST} !^mail\.moverstudio\.online(:[0-9]+)?$ [NC]
+RewriteRule ^ - [F,L]
+
 # Ignore byte-range requests (Apache; LiteSpeed ignores this for static files)
 RewriteCond %{HTTP:Range} .+
 RewriteRule .* - [E=HTTP_RANGE:,E=HTTP_IF_RANGE:]
@@ -24,13 +29,35 @@ RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
 
 # http://apex → https://apex
 RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^(www\.)?moverstudio\.online$ [NC]
+RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
 
 # https://www → https://apex
 RewriteCond %{HTTP_HOST} ^www\.moverstudio\.online$ [NC]
 RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
 
+# /index.html → / (avoid duplicate homepage URL; no DirectoryIndex loop)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [L,R=301]
+
+# Internal build files: answer 404 so their existence is not revealed
+RewriteRule ^(scripts|_partials|node_modules)(/|$) - [R=404,L]
+RewriteRule (^|/)(README\.md|package(-lock)?\.json)$ - [R=404,L]
+RewriteRule \.(py|ps1|mjs|sh|md|zip|bak|log)$ - [R=404,L]
+
+# Bots ask for WordPress sitemaps. The real map is sitemap.xml.
+RewriteRule ^sitemap_index\.xml$ /sitemap.xml [L,R=301]
+RewriteRule ^wp-sitemap\.xml$ /sitemap.xml [L,R=301]
+RewriteRule ^page-sitemap\.xml$ /sitemap.xml [L,R=301]
+
+# Old screenshot filename still probed; file on disk is *-home.webp
+RewriteRule ^images/115814_nikoautogaz\.github\.io\.webp$ /images/115814_nikoautogaz-home.webp [L,R=301]
+
 # Redirect old Sofia slug to the new singular URL
+# Deprecated thin city LPs → canonical money page (GSC recovery 2026-12)
+RewriteRule ^izrabotka-na-sait-plovdiv\.html$ /izrabotka-na-sait.html [L,R=301]
+RewriteRule ^izrabotka-na-sait-varna\.html$ /izrabotka-na-sait.html [L,R=301]
+RewriteRule ^izrabotka-na-sait-burgas\.html$ /izrabotka-na-sait.html [L,R=301]
 RewriteRule ^izrabotka-na-saitove-sofia\.html$ /izrabotka-na-sait-sofia.html [L,R=301]
 
 # Redirect removed URLs to their canonical replacements
@@ -44,11 +71,17 @@ RewriteRule ^pagespeed-100-html\.html$ /html-sait.html [L,R=301]
 # Trailing-dot typos: /page.html. → /page.html
 RewriteRule ^(.+)\.$ /$1 [L,R=301]
 
-# Common English/path expectations
+# Common English / French agency path guesses (log probes)
 RewriteRule ^about/?$ /about.html [L,R=301]
 RewriteRule ^about-us/?$ /about.html [L,R=301]
+RewriteRule ^a-propos/?$ /about.html [L,R=301]
+RewriteRule ^equipe/?$ /about.html [L,R=301]
+RewriteRule ^team/?$ /about.html [L,R=301]
 RewriteRule ^contact/?$ /#contact [L,R=301,NE]
 RewriteRule ^contact-us/?$ /#contact [L,R=301,NE]
+RewriteRule ^contactez-nous/?$ /#contact [L,R=301,NE]
+RewriteRule ^clients/?$ /case-studies.html [L,R=301]
+RewriteRule ^mentions-legales/?$ /obshti-usloviya.html [L,R=301]
 
 # Blog posts requested without /blog/ prefix (access-log 404s)
 RewriteRule ^wordpress-malak-biznes-2026\.html$ /blog/wordpress-malak-biznes-2026.html [L,R=301]
@@ -257,3 +290,10 @@ RewriteCond %{REQUEST_URI} ^/blog$ [NC]
 RewriteRule ^ /blog/ [L,R=301]
 RewriteCond %{REQUEST_URI} ^/services$ [NC]
 RewriteRule ^ /services/ [L,R=301]
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php82” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

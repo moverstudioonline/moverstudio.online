@@ -68,3 +68,6 @@ test-images/
 .env.development.local
 .env.test.local
 .env.production.local
+# Local vendor dumps / accidental nests
+fontawesome-free-7.1.0-web/
+blog/blog/
