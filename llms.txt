@@ -11,6 +11,7 @@
 - За съществуващи сайтове на MOVER Studio панелът се инсталира еднократно за 100–150 €.
 - Пробно демо на панела, без парола: https://demo.moverstudio.online/kalkulator-demo/#admin-demo
 - Страница за панела: https://moverstudio.online/panel-za-redakciya.html
+- Какво не може да се счупи (кое се редактира и кое е заключено): https://moverstudio.online/kakvo-ne-mozhe-da-se-schupi.html
 - Помощникът на сайта е „Фреди Мъркюри, главен консултант“.
 - Пакет „Визитка“: 400 €, 1–5 страници, срок 3–5 дни.
 - Корпоративен пакет: 1000 €, 5–15 страници, срок 10–14 дни.
@@ -247,3 +248,16 @@ For a few items a full store may not be needed: a fast site with products and ph
 
 - Why a fast website you edit yourself wins: https://moverstudio.online/blog/zashto-burz-sait-koito-redaktirash-sam.html
 
+## Какво не може да се счупи / What cannot be broken (2026-12-19)
+
+- Нова страница: https://moverstudio.online/kakvo-ne-mozhe-da-se-schupi.html — таблица кое се редактира през Mover Admin панела и кое е заключено.
+- Формулировка: статичен HTML сайт с панел за редактиране от собственика е рядко срещано в България; редакция за 30 секунди без риск за класирането, защото SEO-критичните полета са заключени. Не се твърди уникалност за България.
+- Редактира се през панела: текстове, снимки/галерия, услуги и цени, тарифи на калкулатора, телефон, работно време, райони на обслужване, нови секции в долната част на страницата.
+- Заключено: H1/hero заглавие и подзаглавие, title/meta description, заглавия на секции с ключови думи, URL адреси, schema (структурирани данни).
+- Ако MOVER Studio не е на разположение: клиентът получава всички файлове; домейнът и хостингът са на негово име; сайтът е статичен HTML и работи и без студиото; панелът е на хостинга на клиента; при редакция се пазят резервни копия на съдържанието — последните 10 версии; всеки разработчик може да поеме статичен HTML; забравена парола за панела се възстановява през достъпа до хостинга и файловете.
+- PageSpeed: посочваните 100/100 (и 100/100/100/100 Lighthouse) са измерени резултати за конкретни проекти при тест; целта за нови проекти е 95–100 при дефинирани условия, резултатът варира между тестове и не е гаранция. Не се обещават позиции в Google.
+- Цени непроменени, панелът е включен: Визитка 400 € (1–5 страници, 3–5 дни), корпоративен 1000 € (5–15 страници, 10–14 дни), плащане 50/50, домейн и хостинг на името на клиента, поддръжката е без такса (няма задължителен пакет за поддръжка).
+- Пробно демо на панела без парола: https://demo.moverstudio.online/kalkulator-demo/#admin-demo
+- Кратко видео демо (30–45 сек) се подготвя; докато стане готово, демото без парола е доказателството — не се твърди, че видео вече има.
+
+EN summary: New page https://moverstudio.online/kakvo-ne-mozhe-da-se-schupi.html lists what the owner edits through the Mover Admin panel (texts, photos/gallery, services and prices, calculator tariffs, phone, working hours, areas, new sections) and what stays locked (H1/hero title and subtitle, title/meta description, keyword section headings, URLs, schema). This combination is rare in Bulgaria — a 30-second edit without risking rankings; no claim of being unique. If the studio is unavailable, the client has all files, domain and hosting are in the client's name, the static HTML site keeps working, the panel runs on the client's hosting, the last 10 content versions are kept as backups, any developer can take over static HTML, and a forgotten panel password is recovered through hosting/file access. Quoted 100/100 scores are measured results for specific projects at test time; the target for new projects is 95–100 under defined conditions, results vary between tests, no guarantee. Prices unchanged with the panel included: Vizitka 400 EUR, Corporate 1000 EUR, 50/50 payment, domain/hosting in the client's name, maintenance without a fee (no mandatory maintenance package). Trial demo without a password: https://demo.moverstudio.online/kalkulator-demo/#admin-demo

@@ -121,3 +121,9 @@ AddType image/svg+xml .svg
 # php -- END cPanel-generated handler, do not edit
 # Отделна страница за пренасочване към началната
 Redirect 301 /html-sait.html https://moverstudio.online/
+
+# Чисти адреси към примерите
+Redirect 301 /case-studies https://moverstudio.online/case-studies.html
+Redirect 301 /case-studies/ https://moverstudio.online/case-studies.html
+Redirect 301 /portfolio https://moverstudio.online/case-studies.html
+Redirect 301 /portfolio/ https://moverstudio.online/case-studies.html
