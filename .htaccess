@@ -1,299 +1,123 @@
-# ========================================
-# MOVER Studio - moverstudio.online
-# Optimized .htaccess for cPanel & Social Sharing
-# ========================================
+# MOVER Studio – .htaccess (HTML сайт + PHP блог)
+# Компресия, кеш, сигурност, HTTPS, чист URL за блога
 
-# Enable RewriteEngine
+# --- HTTPS + www -> non-www (301) ---
 RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://moverstudio.online/$1 [R=301,L]
 
-# Чужд Host не получава сайта (лог: www.moverstudio.online.patna-pomosht-kostinbrod.bg → 200).
-RewriteCond %{HTTP_HOST} !^(www\.)?moverstudio\.online(:[0-9]+)?$ [NC]
-RewriteCond %{HTTP_HOST} !^mail\.moverstudio\.online(:[0-9]+)?$ [NC]
-RewriteRule ^ - [F,L]
+# --- Canonical хост: всеки друг домейн/поддомейн (moverstudio.bg, www.moverstudio.bg,
+#     стари домейни, IP) -> moverstudio.online, със запазване на пътя ---
+RewriteCond %{HTTP_HOST} !^moverstudio\.online$ [NC]
+RewriteRule ^(.*)$ https://moverstudio.online/$1 [R=301,L]
 
-# Ignore byte-range requests (Apache; LiteSpeed ignores this for static files)
-RewriteCond %{HTTP:Range} .+
-RewriteRule .* - [E=HTTP_RANGE:,E=HTTP_IF_RANGE:]
+# --- SEO canonical: стари .html URL-и на услугите -> нови чисти URL-и (301) ---
+# ВАЖНО: трябва да е ПРЕДИ trailing-slash блока, за да не се добавя / след .html
+Redirect 301 /seo-uslugi.html https://moverstudio.online/uslugi/seo/
+Redirect 301 /izrabotka-na-sait.html https://moverstudio.online/uslugi/izrabotka-na-sait/
+Redirect 301 /alternativa-na-wordpress.html https://moverstudio.online/uslugi/alternativa-na-wordpress/
+Redirect 301 /landing-stranica.html https://moverstudio.online/uslugi/landing-stranica/
 
-# LiteSpeed returns 206 for static files with Range — always serve OG image via PHP (200 OK)
-RewriteRule ^og-image\.(png|jpe?g)$ og-image.php [L,QSA]
-RewriteRule ^og-image-small\.png$ og-image.php [L,QSA]
+# --- SEO canonical: trailing slash за папките (услуги, блог и др.) ---
+# /uslugi -> /uslugi/ ; /uslugi/seo -> /uslugi/seo/ ; /blog -> /blog/
+# НЕ важи за файлове с разширение (.html, .php, .css...) и за корена.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.+[^/])$ https://moverstudio.online/$1/ [R=301,L]
 
-# ----------------------------------------
-# 1–2. Single-hop canonical: HTTPS + non-www
-# ----------------------------------------
-# http://www → https://apex (one hop)
-RewriteCond %{HTTPS} off
-RewriteCond %{HTTP_HOST} ^www\.moverstudio\.online$ [NC]
-RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
+# --- Блог: чист URL /blog/slug -> /blog/post.php?slug=slug (вътрешно, без пренасочване) ---
+RewriteRule ^blog/([a-z0-9-]+)/?$ blog/post.php?slug=$1 [L,QSA]
 
-# http://apex → https://apex
-RewriteCond %{HTTPS} off
-RewriteCond %{HTTP_HOST} ^(www\.)?moverstudio\.online$ [NC]
-RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
+# --- Страница на град: чист URL /gradove/slug -> /gradove/grad.php?slug=slug ---
+RewriteRule ^gradove/([a-z0-9-]+)/?$ gradove/grad.php?slug=$1 [L,QSA]
 
-# https://www → https://apex
-RewriteCond %{HTTP_HOST} ^www\.moverstudio\.online$ [NC]
-RewriteRule ^ https://moverstudio.online%{REQUEST_URI} [L,R=301]
+# --- Портфолио: чист URL /portfolio/slug -> /portfolio/proekt.php?slug=slug ---
+RewriteRule ^portfolio/([a-z0-9-]+)/?$ portfolio/proekt.php?slug=$1 [L,QSA]
 
-# /index.html → / (avoid duplicate homepage URL; no DirectoryIndex loop)
-RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /index\.html[\s?] [NC]
-RewriteRule ^index\.html$ / [L,R=301]
+# --- Услуга+град: чист URL /uslugi-grad/slug -> /uslugi-grad/stranica.php?slug=slug ---
+RewriteRule ^uslugi-grad/([a-z0-9-]+)/?$ uslugi-grad/stranica.php?slug=$1 [L,QSA]
 
-# Internal build files: answer 404 so their existence is not revealed
-RewriteRule ^(scripts|_partials|node_modules)(/|$) - [R=404,L]
-RewriteRule (^|/)(README\.md|package(-lock)?\.json)$ - [R=404,L]
-RewriteRule \.(py|ps1|mjs|sh|md|zip|bak|log)$ - [R=404,L]
+# --- Бранш: чист URL /branshove/slug -> /branshove/bransh.php?slug=slug ---
+RewriteRule ^branshove/([a-z0-9-]+)/?$ branshove/bransh.php?slug=$1 [L,QSA]
 
-# Bots ask for WordPress sitemaps. The real map is sitemap.xml.
-RewriteRule ^sitemap_index\.xml$ /sitemap.xml [L,R=301]
-RewriteRule ^wp-sitemap\.xml$ /sitemap.xml [L,R=301]
-RewriteRule ^page-sitemap\.xml$ /sitemap.xml [L,R=301]
-
-# Old screenshot filename still probed; file on disk is *-home.webp
-RewriteRule ^images/115814_nikoautogaz\.github\.io\.webp$ /images/115814_nikoautogaz-home.webp [L,R=301]
-
-# Redirect old Sofia slug to the new singular URL
-# Deprecated thin city LPs → canonical money page (GSC recovery 2026-12)
-RewriteRule ^izrabotka-na-sait-plovdiv\.html$ /izrabotka-na-sait.html [L,R=301]
-RewriteRule ^izrabotka-na-sait-varna\.html$ /izrabotka-na-sait.html [L,R=301]
-RewriteRule ^izrabotka-na-sait-burgas\.html$ /izrabotka-na-sait.html [L,R=301]
-RewriteRule ^izrabotka-na-saitove-sofia\.html$ /izrabotka-na-sait-sofia.html [L,R=301]
-
-# Redirect removed URLs to their canonical replacements
-RewriteRule ^dokazatelstva\.html$ /case-studies.html [L,R=301]
-RewriteRule ^pagespeed-100-html\.html$ /html-sait.html [L,R=301]
-
-# ----------------------------------------
-# SEO / log-driven redirects (404 → canonical)
-# ----------------------------------------
-
-# Trailing-dot typos: /page.html. → /page.html
-RewriteRule ^(.+)\.$ /$1 [L,R=301]
-
-# Common English / French agency path guesses (log probes)
-RewriteRule ^about/?$ /about.html [L,R=301]
-RewriteRule ^about-us/?$ /about.html [L,R=301]
-RewriteRule ^a-propos/?$ /about.html [L,R=301]
-RewriteRule ^equipe/?$ /about.html [L,R=301]
-RewriteRule ^team/?$ /about.html [L,R=301]
-RewriteRule ^contact/?$ /#contact [L,R=301,NE]
-RewriteRule ^contact-us/?$ /#contact [L,R=301,NE]
-RewriteRule ^contactez-nous/?$ /#contact [L,R=301,NE]
-RewriteRule ^clients/?$ /case-studies.html [L,R=301]
-RewriteRule ^mentions-legales/?$ /obshti-usloviya.html [L,R=301]
-
-# Blog posts requested without /blog/ prefix (access-log 404s)
-RewriteRule ^wordpress-malak-biznes-2026\.html$ /blog/wordpress-malak-biznes-2026.html [L,R=301]
-RewriteRule ^migratsiya-wordpress-kam-html-2026\.html$ /blog/migratsiya-wordpress-kam-html-2026.html [L,R=301]
-RewriteRule ^multi-location-seo-html-2026\.html$ /blog/multi-location-seo-html-2026.html [L,R=301]
-RewriteRule ^5-prichini-da-napusnesh-wordpress-dnes\.html$ /blog/5-prichini-da-napusnesh-wordpress-dnes.html [L,R=301]
-RewriteRule ^zashto-wordpress-e-baven\.html$ /blog/zashto-wordpress-e-baven.html [L,R=301]
-RewriteRule ^sait-vizitka-portfolio-malk-biznes-2026\.html$ /blog/sait-vizitka-portfolio-malk-biznes-2026.html [L,R=301]
-RewriteRule ^baven-lending-krade-ads-byudzhet-2026\.html$ /blog/baven-lending-krade-ads-byudzhet-2026.html [L,R=301]
-RewriteRule ^landing-page-google-ads-facebook-2026\.html$ /blog/landing-page-google-ads-facebook-2026.html [L,R=301]
-RewriteRule ^kolko-struva-izrabotka-na-sait-2026\.html$ /blog/kolko-struva-izrabotka-na-sait-2026.html [L,R=301]
-RewriteRule ^korporativen-sait-vs-vizitka-2026\.html$ /blog/korporativen-sait-vs-vizitka-2026.html [L,R=301]
-RewriteRule ^html-saitove-google-search-console-2026\.html$ /blog/html-saitove-google-search-console-2026.html [L,R=301]
-
-# Broken tel:/viber: links incorrectly requested as paths
-RewriteCond %{THE_REQUEST} \s/+tel:
-RewriteRule ^ /#contact [L,R=301,NE]
-RewriteCond %{THE_REQUEST} \s/+viber:
-RewriteRule ^ /#contact [L,R=301,NE]
-
-# ----------------------------------------
-# 3. Custom Error Pages
-# ----------------------------------------
-ErrorDocument 404 /404.html
-
-# ----------------------------------------
-# 4. Security Headers (Social Media Friendly)
-# ----------------------------------------
-<IfModule mod_headers.c>
-  # CSP: Разрешаваме img-src https: за Facebook/Messenger ботовете
-  Header set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-
-  # Предотвратява MIME type sniffing
-  Header set X-Content-Type-Options "nosniff"
-
-  # Защита от clickjacking
-  Header set X-Frame-Options "DENY"
-
-  # HSTS
-  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-
-  # Cross-Origin Policies - Оправени за Messenger преглед
-  Header set Cross-Origin-Opener-Policy "unsafe-none"
-  Header unset Cross-Origin-Embedder-Policy
-
-  # Контрол на референтната информация
-  Header set Referrer-Policy "strict-origin-when-cross-origin"
-
-  # Permissions-Policy (disable unused powerful APIs)
-  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()"
-
-  # DNS Prefetch
-  Header set X-DNS-Prefetch-Control "on"
-
-  # LLMs.txt header for AI discovery
-  Header set X-LLMS-TXT "/llms-full.txt"
-</IfModule>
-
-# OG image: drop HTML-only headers; KEEP HSTS; force Accept-Ranges none (social Range/206 fix)
-<Files "og-image.php">
-  <IfModule mod_headers.c>
-    Header always unset Content-Security-Policy
-    Header always unset X-Frame-Options
-    Header always unset Referrer-Policy
-    Header always unset Cross-Origin-Opener-Policy
-    Header always unset X-LLMS-TXT
-    Header always unset X-Content-Type-Options
-    Header always unset Permissions-Policy
-    Header always set Accept-Ranges "none"
-  </IfModule>
-</Files>
-
-# Lead endpoint: no long-lived caching
-<Files "lead.php">
-  <IfModule mod_headers.c>
-    Header set Cache-Control "no-store"
-  </IfModule>
-</Files>
-
-# ----------------------------------------
-# 5. MIME Types
-# ----------------------------------------
-<IfModule mod_mime.c>
-  AddType text/html .html
-  AddType text/css .css
-  AddType text/xml .xml
-  AddType application/javascript .js
-  AddType image/svg+xml .svg
-  AddType image/webp .webp
-  AddType image/png .png
-  AddType image/jpeg .jpg .jpeg
-  AddType image/x-icon .ico
-  AddType application/trafficadvice+json traffic-advice
-</IfModule>
-
-# Chrome Privacy Sandbox / prefetch proxy
-<IfModule mod_headers.c>
-  <Files "traffic-advice">
-    Header set Content-Type "application/trafficadvice+json"
-    Header set Cache-Control "public, max-age=86400"
-  </Files>
-</IfModule>
-
-# ----------------------------------------
-# 6. Compression (Gzip + optional Brotli)
-# ----------------------------------------
+# --- Компресия (gzip) ---
 <IfModule mod_deflate.c>
-  # Max zlib level when supported (Apache 2.4+ / LiteSpeed)
-  DeflateCompressionLevel 9
-  AddOutputFilterByType DEFLATE text/html
-  AddOutputFilterByType DEFLATE text/css
-  AddOutputFilterByType DEFLATE text/xml
-  AddOutputFilterByType DEFLATE text/plain
-  AddOutputFilterByType DEFLATE text/javascript
-  AddOutputFilterByType DEFLATE application/javascript
-  AddOutputFilterByType DEFLATE application/x-javascript
-  AddOutputFilterByType DEFLATE application/json
-  AddOutputFilterByType DEFLATE application/ld+json
-  AddOutputFilterByType DEFLATE application/xml
-  AddOutputFilterByType DEFLATE application/rss+xml
-  AddOutputFilterByType DEFLATE application/trafficadvice+json
-  AddOutputFilterByType DEFLATE image/svg+xml
-  AddOutputFilterByType DEFLATE font/woff2
-  # Skip recompressing already-compressed binary assets
-  SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png|webp|woff2|ico)$ no-gzip dont-vary
-  BrowserMatch ^Mozilla/4 gzip-only-text/html
-  BrowserMatch ^Mozilla/4\.0[678] no-gzip
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/plain application/xml text/xml
 </IfModule>
 
-<IfModule mod_headers.c>
-  Header append Vary Accept-Encoding env=!dont-vary
-</IfModule>
-
-# Brotli when available (cPanel/LiteSpeed/OpenLiteSpeed)
-<IfModule mod_brotli.c>
-  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/json application/ld+json application/xml application/trafficadvice+json image/svg+xml
-  BrotliCompressionQuality 6
-</IfModule>
-
-# ----------------------------------------
-# 7. Browser Caching
-# ----------------------------------------
+# --- Кеш ---
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresByType text/html "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
   ExpiresByType image/png "access plus 1 year"
   ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType application/json "access plus 0 seconds"
 </IfModule>
 
-# ----------------------------------------
-# LLMs.txt File Configuration
-# ----------------------------------------
-<Files "llms-full.txt">
-    ForceType text/plain
-    Header set Cache-Control "public, max-age=3600"
-</Files>
-
-# ----------------------------------------
-# 8. ETag (използваме само Expires за по-бърз PageSpeed)
-# ----------------------------------------
 <IfModule mod_headers.c>
-  Header unset ETag
+  # HTML – винаги свеж (за да се виждат промените веднага)
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  # Статични активи с версия в името (?v=) – дълъг кеш
+  <FilesMatch "\.(css|js|webp|png|jpg|jpeg|svg|woff2|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # --- Сигурност ---
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  # CSP – inline стилове/скриптове са разрешени (статичен сайт), външни само Google Fonts
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 </IfModule>
-FileETag None
 
-# ----------------------------------------
-# 9. Забрана на листване на директории
-# ----------------------------------------
-Options -Indexes
-
-# ----------------------------------------
-# 10. Блокиране на достъп до системни файлове
-# ----------------------------------------
-<FilesMatch "(^\.htaccess|_headers|\.git|\.bak|bak-pre-)">
-  <IfModule mod_authz_core.c>
-    Require all denied
-  </IfModule>
+# --- Блокиране на достъп до служебни файлове ---
+<FilesMatch "(\.env|\.log|\.sql|\.bak|\.old|\.swp|composer\.(json|lock)|package(-lock)?\.json|\.git.*)$">
+  Require all denied
 </FilesMatch>
 
-# Block backup HTML by exact name
-<Files "index.html.bak-pre-redesign">
-  <IfModule mod_authz_core.c>
-    Require all denied
-  </IfModule>
-</Files>
+# --- Панел за редакция: скрит от търсачки ---
+<IfModule mod_headers.c>
+  <FilesMatch "^panel\.php$">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </FilesMatch>
+</IfModule>
 
-# ----------------------------------------
-# 11. Фикс за началната страница, блога и services
-# ----------------------------------------
+# --- Директории без index – забранен листинг ---
+Options -Indexes
 
-# Уверяваме се, че коренът зарежда главния файл
-DirectoryIndex index.html
+# --- UTF-8 ---
+AddDefaultCharset UTF-8
 
-# Strip trailing slash after .html (e.g. /about.html/ → /about.html)
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.+\.html)/$ /$1 [L,R=301]
+# --- PHP грешки – не се показват публично ---
+<IfModule mod_php.c>
+  php_flag display_errors Off
+  php_flag log_errors On
+</IfModule>
 
-# Пренасочваме /blog и /services към trailing-slash каноникал
-RewriteCond %{REQUEST_URI} ^/blog$ [NC]
-RewriteRule ^ /blog/ [L,R=301]
-RewriteCond %{REQUEST_URI} ^/services$ [NC]
-RewriteRule ^ /services/ [L,R=301]
+# --- Страница 404 ---
+ErrorDocument 404 /404.html
 
-# php -- BEGIN cPanel-generated handler, do not edit
-# Set the “ea-php82” package as the default “PHP” programming language.
+# --- MIME типове ---
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+
+# cPanel: PHP версия за домейна
 <IfModule mime_module>
-  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+  AddHandler application/x-httpd-ea-php83 .php .php8 .phtml
 </IfModule>
 # php -- END cPanel-generated handler, do not edit
+# Отделна страница за пренасочване към началната
+Redirect 301 /html-sait.html https://moverstudio.online/
