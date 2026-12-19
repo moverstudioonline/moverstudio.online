@@ -1,5 +1,7 @@
 /* MOVER Studio — Фреди Мъркюри, главен консултант. Помощник за избор на сайт: 3 въпроса, бутони, без AI, без външни услуги.
-   При одобрение Фреди мърка 5 секунди — звукът се синтезира локално с Web Audio, може да се спре и заглуши трайно.
+   При одобрение Фреди мърка 5 секунди — истински запис „Purring Cat – Bertie“ от jim_mowatt,
+   обществено достояние (Wikimedia Commons, pdsounds.org), файл /audio/purr.mp3.
+   Ако файлът не се зареди, резервно се синтезира мъркане локално с Web Audio. Може да се спре и заглуши трайно.
    Уроци от Monze, Nespresso, Warby Parker, Casper, IKEA, Lemonade, Typeform и др.:
    рамка преди старта, защо питаме, „не знам“ е валиден отговор, резултат с причина. */
 (function () {
@@ -160,11 +162,13 @@
     return a;
   }
 
-  /* Мъркането на Фреди Мъркюри: синтезирано локално с Web Audio, без файл и без външни услуги.
-     Ниско пулсиране около 24 Hz върху тихи хармоници + дъх от филтриран шум, 5 секунди, плавно затихване. */
+  /* Мъркането на Фреди Мъркюри: истински запис от /audio/purr.mp3 (обществено достояние,
+     виж бележката горе), 5 секунди с плавно затихване. Резервен вариант при грешка:
+     синтезирано локално с Web Audio — ниско пулсиране около 24 Hz върху тихи хармоници. */
   var purrMuted = false;
   try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
   var purrCtx = null, purrNodes = null, purrTimer = null, purrBtn = null, pendingPurr = false;
+  var purrAudio = null, purrGen = 0;
   function purrReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
@@ -176,9 +180,15 @@
     purrBtn.setAttribute('aria-pressed', purrNodes ? 'true' : 'false');
   }
   function stopPurr() {
+    purrGen++;
     if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+    if (purrAudio) {
+      try { purrAudio.pause(); purrAudio.currentTime = 0; } catch (e) {}
+      purrAudio = null;
+    }
     if (purrNodes) {
       var nodes = purrNodes; purrNodes = null;
+      if (!nodes.master) { purrBtnText(); return; }
       try {
         var t = purrCtx.currentTime;
         nodes.master.gain.cancelScheduledValues(t);
@@ -189,7 +199,7 @@
     }
     purrBtnText();
   }
-  function startPurr() {
+  function startSynthPurr() {
     if (purrMuted || purrNodes) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -236,6 +246,37 @@
       purrTimer = setTimeout(function () { purrNodes = null; purrTimer = null; purrBtnText(); }, dur * 1000 + 150);
       purrBtnText();
     } catch (e) { purrNodes = null; purrBtnText(); }
+  }
+  function startPurr() {
+    if (purrMuted || purrNodes) return;
+    var gen = ++purrGen, fellBack = false;
+    function fallback() {
+      if (fellBack || gen !== purrGen) return;
+      fellBack = true;
+      if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+      purrAudio = null; purrNodes = null;
+      startSynthPurr();
+    }
+    try {
+      var audio = new Audio('/audio/purr.mp3');
+      audio.preload = 'auto';
+      audio.volume = 0.9;
+      purrAudio = audio;
+      purrNodes = { real: true };
+      audio.addEventListener('error', fallback);
+      audio.addEventListener('ended', function () {
+        if (gen !== purrGen) return;
+        if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+        purrAudio = null; purrNodes = null; purrBtnText();
+      });
+      purrTimer = setTimeout(function () {
+        if (gen !== purrGen) return;
+        purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText();
+      }, 5400);
+      purrBtnText();
+      var playPromise = audio.play();
+      if (playPromise && playPromise.catch) playPromise.catch(fallback);
+    } catch (e) { fallback(); }
   }
   function purrButton() {
     purrBtn = el('button', 'msa-purr');
@@ -406,28 +447,34 @@
       body.appendChild(el('p', 'msa-note', 'Честно: статичен сайт не е пълен онлайн магазин с количка и плащания. За малко артикули поръчките идват по телефона и Viber. За истински магазин ще го обсъдим отделно — без да ти продаваме излишно.'));
     }
     var whyDetails = el('details', 'msa-details');
-    whyDetails.appendChild(el('summary', null, 'Защо този пакет и примери'));
+    whyDetails.appendChild(el('summary', null, 'Защо този пакет · виж пример'));
     whyLines().forEach(function (t) { whyDetails.appendChild(el('p', 'msa-note', t)); });
     whyDetails.appendChild(el('p', 'msa-note', p.alt));
     if (state.branch && state.branch.real && state.branch.real.length) {
-      whyDetails.appendChild(el('p', 'msa-note', 'Виж истински сайт, който сме направили:'));
+      whyDetails.appendChild(el('p', 'msa-note', 'Първо виж как изглежда истински сайт, който вече работи. Отвори го направо от телефона и разгледай услугите, снимките и бутона за обаждане. Твоят няма да е копие на този — ще е с твоите текстове, снимки, цени и телефон.'));
       state.branch.real.forEach(function (r) {
-        var ra = el('a', 'msa-demo', r.name + ' (' + r.kind + ') →');
+        var ra = el('a', 'msa-demo', 'Отвори: ' + r.name + ' (' + r.kind + ') →');
         ra.href = r.url; ra.target = '_blank'; ra.rel = 'noopener';
         whyDetails.appendChild(ra);
       });
     }
     if (state.branch && state.branch.demo) {
-      var a = el('a', 'msa-demo', 'Виж демо сайт за ' + state.branch.demoLabel + ' →');
+      whyDetails.appendChild(el('p', 'msa-note', 'Демото по-долу е примерен сайт за ' + state.branch.demoLabel + ', за да видиш как ще изглежда твоят от телефон. Текстовете, снимките и цените в него са примерни — твоят сайт ще е с твоите текстове, снимки, услуги и цени.'));
+      var a = el('a', 'msa-demo', 'Отвори демото за ' + state.branch.demoLabel + ' →');
       a.href = DEMO + state.branch.demo; a.target = '_blank'; a.rel = 'noopener';
       whyDetails.appendChild(a);
+      whyDetails.appendChild(el('p', 'msa-note', 'Разгледай го спокойно, после се върни в този прозорец. Ако ти хареса посоката, звънни на Иван или му пиши във Viber от бутоните долу — оттам продължавате с твоите данни.'));
     }
-    var demoPanel = el('a', 'msa-demo', 'Виж как работи панелът за редакции →');
-    demoPanel.href = 'https://demo.moverstudio.online/kalkulator-demo/';
+    if (!(state.branch && ((state.branch.real && state.branch.real.length) || state.branch.demo))) {
+      whyDetails.appendChild(el('p', 'msa-note', 'За твоя бранш нямаме готов пример за показване, но това не е проблем — сайтът се прави с твоите текстове, снимки, услуги и цени, не по чужд шаблон.'));
+    }
+    whyDetails.appendChild(el('p', 'msa-note', 'А тук виж панела за редакции: това е мястото, откъдето собственикът сам сменя текстове, снимки и цени, без да пипа код и без да може да счупи сайта. Отвори демото на панела и пробвай сам — без парола. Промените ще се виждат само при теб. На твоя сайт ще влизаш с парола и промените ще се запазват.'));
+    var demoPanel = el('a', 'msa-demo', 'Пробвай панела сам — без парола →');
+    demoPanel.href = 'https://demo.moverstudio.online/kalkulator-demo/#admin-demo';
     demoPanel.target = '_blank'; demoPanel.rel = 'noopener';
     whyDetails.appendChild(demoPanel);
     body.appendChild(whyDetails);
-    body.appendChild(el('p', 'msa-note', 'Искаш да го обсъдим? Звънни или пиши — отговаря Иван лично. Фреди Мъркюри вече одобри.'));
+    body.appendChild(el('p', 'msa-note', 'След като разгледаш примера, върни се тук и звънни или пиши във Viber — отговаря Иван лично. Фреди Мъркюри вече одобри.'));
     var cta = el('div', 'msa-cta');
     var call = el('a', 'msa-call', 'Обади се'); call.href = 'tel:+359877845569';
     var vib = el('a', 'msa-viber', 'Пиши във Viber'); vib.href = 'viber://chat?number=%2B359877845569';
