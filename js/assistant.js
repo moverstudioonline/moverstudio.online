@@ -1,4 +1,5 @@
-/* MOVER Studio — Помощник за избор на сайт. 3 въпроса, бутони, без AI, без външни услуги.
+/* MOVER Studio — Фреди Мъркюри, главен консултант. Помощник за избор на сайт: 3 въпроса, бутони, без AI, без външни услуги.
+   При одобрение Фреди мърка 5 секунди — звукът се синтезира локално с Web Audio, може да се спре и заглуши трайно.
    Уроци от Monze, Nespresso, Warby Parker, Casper, IKEA, Lemonade, Typeform и др.:
    рамка преди старта, защо питаме, „не знам“ е валиден отговор, резултат с причина. */
 (function () {
@@ -26,6 +27,33 @@
     { id: 'video', label: 'Видеонаблюдение', demo: 'videonablyudenie.html', demoLabel: 'видеонаблюдение' },
     { id: 'drugo', label: 'Друго', demo: null }
   ];
+  var FREQUENT = ['patna', 'avtoserviz', 'vik', 'salon', 'restorant', 'magazin'];
+  var SYNONYMS = {
+    patna: ['пътна помощ','репатрак','теглен','автовоз','репатрир','платформа за коли'],
+    avtoserviz: ['автосервиз','сервиз','гуми','газова','метан','автомонтьор','кола','автомобил','масло','ходова'],
+    vik: ['вик','водопровод','канализац','отпушване','теч','баня','тръби','септичн','сондаж'],
+    elektro: ['електро','ток','електричар','електротехник','инсталац','табло','контакт','осветление'],
+    klimatici: ['климатик','климатици','термопомп','отопление','охлаждане','вентилац'],
+    salon: ['салон','фризьор','бръснар','козметик','маникюр','педикюр','красота','barber','подстриг'],
+    restorant: ['ресторант','пицария','пица','кафе','кафене','заведение','механа','храна','доставка на храна','сладкарниц','пекарна','дюнер','бургер'],
+    magazin: ['магазин','дрехи','обувки','стоки','търговия','бутик','продавам','онлайн магазин','втора употреба','second hand'],
+    kashta: ['къща за гости','хотел','нощувк','апартамент','стаи под наем','настаняване','вила'],
+    schetovodstvo: ['счетовод','счетоводител','данъц','трз','заплати','фирма и документи'],
+    mebeli: ['мебел','кухн','гардероб','дърводелец','шкаф','врати','паркет','ремонт'],
+    video: ['видеонаблюдение','камер','охрана','аларм','сигурност','домофон']
+  };
+  function matchBranch(text) {
+    var t = ' ' + text.toLowerCase() + ' ';
+    var best = null, bestLen = 0;
+    Object.keys(SYNONYMS).forEach(function (id) {
+      SYNONYMS[id].forEach(function (k) {
+        if (t.indexOf(k) !== -1 && k.length > bestLen) { bestLen = k.length; best = id; }
+      });
+    });
+    if (!best) return null;
+    for (var i = 0; i < BRANCHES.length; i++) if (BRANCHES[i].id === best) return BRANCHES[i];
+    return null;
+  }
   var PACKS = {
     vizitka: {
       name: 'Пакет „Визитка“', price: '400 €', term: 'готов за 3–5 дни',
@@ -101,11 +129,135 @@
     '.msa-cta a{flex:1;text-align:center;padding:15px 8px;border-radius:13px;text-decoration:none;font-weight:800;font-size:15.5px}',
     '.msa-call{background:#8f4722;color:#fff}.msa-viber{background:#fff;color:#1a1e22;border:1.5px solid rgba(26,30,34,.3)}',
     '.msa-restart{width:100%;margin-top:12px;padding:12px;border-radius:13px;border:1.5px solid rgba(26,30,34,.25);background:none;cursor:pointer;font-weight:700;color:#1a1e22;font-size:14.5px}',
-    '.msa-trust{font-size:12.5px;opacity:.65;text-align:center;margin-top:12px;line-height:1.5}'
+    '.msa-trust{font-size:12.5px;opacity:.65;text-align:center;margin-top:12px;line-height:1.5}',
+    '.msa-btn{overflow:hidden;padding:0}.msa-btn img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}',
+    '.msa-fredi{display:flex;gap:12px;align-items:center}',
+    '.msa-avatar{flex:0 0 54px;width:54px;height:54px;border-radius:50%;background:#8f4722;overflow:hidden;box-shadow:0 4px 14px rgba(143,71,34,.35)}',
+    '.msa-avatar img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.msa-more{width:100%;margin-top:8px;min-height:48px;padding:11px;border-radius:13px;border:1.5px dashed rgba(143,71,34,.55);background:none;color:#8f4722;font-weight:800;cursor:pointer;font-size:15px}',
+    '.msa-details{margin-top:10px;border:1.5px solid rgba(26,30,34,.14);border-radius:13px;background:rgba(255,255,255,.55);padding:4px 14px}',
+    '.msa-details summary{cursor:pointer;font-weight:800;font-size:15px;padding:11px 0;color:#8f4722;list-style:none}',
+    '.msa-details summary::-webkit-details-marker{display:none}',
+    '.msa-details summary:after{content:" ▾"}',
+    '.msa-details[open] summary:after{content:" ▴"}',
+    '.msa-approve{display:flex;gap:10px;align-items:center;background:rgba(143,71,34,.09);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14.5px;line-height:1.45}',
+    '.msa-approve .msa-avatar{flex-basis:40px;width:40px;height:40px}',
+    '.msa-purr{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(143,71,34,.55);background:#fff;color:#8f4722;font-weight:800;font-size:13.5px;cursor:pointer}',
+    '.msa-purr:hover{background:rgba(143,71,34,.08)}'
   ].join('');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   var panel, body, launcher;
+
+  var FREDI_IMG = '/images/fredi.webp';
+  function frediAvatar() {
+    var a = el('div', 'msa-avatar');
+    var img = el('img');
+    img.src = FREDI_IMG;
+    img.alt = 'Фреди Мъркюри, главен консултант';
+    img.width = 200; img.height = 200; img.loading = 'lazy';
+    a.appendChild(img);
+    return a;
+  }
+
+  /* Мъркането на Фреди Мъркюри: синтезирано локално с Web Audio, без файл и без външни услуги.
+     Ниско пулсиране около 24 Hz върху тихи хармоници + дъх от филтриран шум, 5 секунди, плавно затихване. */
+  var purrMuted = false;
+  try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
+  var purrCtx = null, purrNodes = null, purrTimer = null, purrBtn = null, pendingPurr = false;
+  function purrReducedMotion() {
+    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function purrBtnText() {
+    if (!purrBtn) return;
+    if (purrNodes) purrBtn.textContent = '⏸ Спри мъркането';
+    else if (purrMuted) purrBtn.textContent = '🔇 Мъркането е изключено — включи го';
+    else purrBtn.textContent = '🔊 Чуй Фреди Мъркюри да мърка';
+    purrBtn.setAttribute('aria-pressed', purrNodes ? 'true' : 'false');
+  }
+  function stopPurr() {
+    if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+    if (purrNodes) {
+      var nodes = purrNodes; purrNodes = null;
+      try {
+        var t = purrCtx.currentTime;
+        nodes.master.gain.cancelScheduledValues(t);
+        nodes.master.gain.setValueAtTime(nodes.master.gain.value, t);
+        nodes.master.gain.linearRampToValueAtTime(0.0001, t + 0.25);
+        nodes.sources.forEach(function (s) { try { s.stop(t + 0.3); } catch (e) {} });
+      } catch (e) {}
+    }
+    purrBtnText();
+  }
+  function startPurr() {
+    if (purrMuted || purrNodes) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!purrCtx) purrCtx = new AC();
+      if (purrCtx.state === 'suspended') purrCtx.resume();
+      var ctx = purrCtx, now = ctx.currentTime, dur = 5;
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.14, now + 0.45);
+      master.gain.setValueAtTime(0.14, now + dur - 1.1);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.value = 420; filter.Q.value = 0.6;
+      filter.connect(master); master.connect(ctx.destination);
+      /* Пулсът на мъркането: амплитудна модулация около 24 Hz. */
+      var am = ctx.createGain(); am.gain.value = 0.55; am.connect(filter);
+      var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 24;
+      var lfoGain = ctx.createGain(); lfoGain.gain.value = 0.45;
+      lfo.connect(lfoGain); lfoGain.connect(am.gain);
+      /* Бавно дишане: филтърът се отваря и затваря като вдишване/издишване. */
+      var breath = ctx.createOscillator(); breath.type = 'sine'; breath.frequency.value = 0.32;
+      var breathGain = ctx.createGain(); breathGain.gain.value = 130;
+      breath.connect(breathGain); breathGain.connect(filter.frequency);
+      var sources = [lfo, breath];
+      [[50, 'sine', 0.55], [100, 'triangle', 0.26], [150, 'sine', 0.13], [200, 'sine', 0.05]].forEach(function (spec) {
+        var osc = ctx.createOscillator(); osc.type = spec[1]; osc.frequency.value = spec[0];
+        var g = ctx.createGain(); g.gain.value = spec[2];
+        osc.connect(g); g.connect(am); sources.push(osc);
+      });
+      /* Тих дъх: филтриран шум през същия пулс. */
+      var noiseLen = ctx.sampleRate * 2;
+      var noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      var data = noiseBuf.getChannelData(0), last = 0;
+      for (var i = 0; i < noiseLen; i++) { var white = Math.random() * 2 - 1; last = (last + 0.02 * white) / 1.02; data[i] = last * 3.2; }
+      var noise = ctx.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+      var noiseFilter = ctx.createBiquadFilter(); noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 320; noiseFilter.Q.value = 0.8;
+      var noiseGain = ctx.createGain(); noiseGain.gain.value = 0.35;
+      noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(am);
+      sources.push(noise);
+      sources.forEach(function (s) { s.start(now); s.stop(now + dur + 0.1); });
+      purrNodes = { master: master, sources: sources };
+      purrTimer = setTimeout(function () { purrNodes = null; purrTimer = null; purrBtnText(); }, dur * 1000 + 150);
+      purrBtnText();
+    } catch (e) { purrNodes = null; purrBtnText(); }
+  }
+  function purrButton() {
+    purrBtn = el('button', 'msa-purr');
+    purrBtn.type = 'button';
+    purrBtn.setAttribute('aria-label', 'Мъркането на Фреди Мъркюри — пусни, спри или заглуши');
+    purrBtnText();
+    purrBtn.addEventListener('click', function () {
+      if (purrNodes) {
+        stopPurr();
+        purrMuted = true;
+        try { localStorage.setItem('msa-purr-muted', '1'); } catch (e) {}
+        purrBtnText();
+      } else if (purrMuted) {
+        purrMuted = false;
+        try { localStorage.setItem('msa-purr-muted', '0'); } catch (e) {}
+        startPurr();
+      } else {
+        startPurr();
+      }
+    });
+    return purrBtn;
+  }
 
   function progress(step) {
     var wrap = el('div');
@@ -121,7 +273,7 @@
   }
   function backBtn(toStep) {
     var b = el('button', 'msa-back', '← Назад'); b.type = 'button';
-    b.addEventListener('click', function () { state.step = toStep; save(); render(); });
+    b.addEventListener('click', function () { stopPurr(); state.step = toStep; save(); render(); });
     return b;
   }
   function choose(btn, fn) {
@@ -134,18 +286,40 @@
 
   function renderStep1() {
     body.appendChild(progress(1));
-    body.appendChild(el('p', 'msa-msg', 'Здравей! Три кратки въпроса и ще ти кажа кой сайт ти пасва и колко струва. Без имейл, без регистрация.'));
+    body.appendChild(el('p', 'msa-msg', 'Здравей! Аз съм Фреди Мъркюри, главният консултант. Иван прави сайтовете, аз одобрявам. Три кратки въпроса и ще ти кажа кой сайт ти пасва и колко струва.'));
     body.appendChild(question('Какъв е бизнесът ти?'));
     body.appendChild(el('p', 'msa-why', 'Питаме, за да ти покажем истински сайт или демо за твоя бранш, ако имаме такова.'));
     var grid = el('div', 'msa-grid');
     grid.setAttribute('role', 'group'); grid.setAttribute('aria-labelledby', 'msa-question');
-    BRANCHES.forEach(function (br) {
+    var showAll = !!(state.branch && FREQUENT.indexOf(state.branch.id) === -1 && state.branch.id !== 'drugo');
+    function branchBtn(br) {
       var b = el('button', state.branch && state.branch.id === br.id ? 'sel' : '', br.label);
       b.type = 'button';
       choose(b, function () { state.branch = br; state.branchText = ''; state.step = 2; save(); render(); });
-      grid.appendChild(b);
+      return b;
+    }
+    BRANCHES.forEach(function (br) {
+      if (FREQUENT.indexOf(br.id) !== -1) grid.appendChild(branchBtn(br));
     });
     body.appendChild(grid);
+    var moreWrap = el('div');
+    var moreBtn = el('button', 'msa-more', showAll ? 'По-малко браншове ▴' : 'Още браншове ▾');
+    moreBtn.type = 'button';
+    moreBtn.setAttribute('aria-expanded', showAll ? 'true' : 'false');
+    var moreGrid = el('div', 'msa-grid');
+    moreGrid.style.marginTop = '8px';
+    BRANCHES.forEach(function (br) {
+      if (FREQUENT.indexOf(br.id) === -1 && br.id !== 'drugo') moreGrid.appendChild(branchBtn(br));
+    });
+    moreGrid.style.display = showAll ? 'grid' : 'none';
+    moreBtn.addEventListener('click', function () {
+      var open = moreGrid.style.display === 'none';
+      moreGrid.style.display = open ? 'grid' : 'none';
+      moreBtn.textContent = open ? 'По-малко браншове ▴' : 'Още браншове ▾';
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    moreWrap.appendChild(moreBtn); moreWrap.appendChild(moreGrid);
+    body.appendChild(moreWrap);
     var free = el('div', 'msa-free');
     var input = el('input'); input.type = 'text';
     input.placeholder = 'Друг бизнес? Напиши го тук';
@@ -156,7 +330,8 @@
     function submit() {
       var t = (input.value || '').trim();
       if (!t) { input.focus(); return; }
-      state.branch = null; state.branchText = t.slice(0, 60); state.step = 2; save(); render();
+      var matched = matchBranch(t);
+      state.branch = matched; state.branchText = matched ? '' : t.slice(0, 60); state.step = 2; save(); render();
     }
     send.addEventListener('click', submit);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
@@ -173,7 +348,7 @@
     options.forEach(function (o) {
       var b = el('button', state[key] === o[0] ? 'sel' : '', o[1]);
       b.type = 'button';
-      choose(b, function () { state[key] = o[0]; state.step = next; save(); render(); });
+      choose(b, function () { state[key] = o[0]; state.step = next; if (next === 4) pendingPurr = true; save(); render(); });
       opts.appendChild(b);
     });
     body.appendChild(opts);
@@ -201,7 +376,16 @@
   function renderResult() {
     var p = PACKS[recommend()];
     var who = state.branch ? state.branch.label.toLowerCase() : state.branchText;
-    body.appendChild(question('Ето какво ти пасва'));
+    body.appendChild(question('Фреди Мъркюри одобрява: ето какво ти пасва'));
+    var approve = el('div', 'msa-approve');
+    approve.appendChild(frediAvatar());
+    approve.appendChild(el('span', null, 'Прегледах отговорите ти. Иван ще свърши работата, аз вече съм одобрил пакета.'));
+    body.appendChild(approve);
+    body.appendChild(purrButton());
+    if (pendingPurr) {
+      pendingPurr = false;
+      if (!purrMuted && !purrReducedMotion()) startPurr();
+    }
     var recap = el('p', 'msa-recap', 'Каза: ' + who + ', ' + (SITE_LABEL[state.site] || '') + ', и искаш ' + (NEED_LABEL[state.need] || '') + '.');
     body.appendChild(recap);
     var card = el('div', 'msa-card');
@@ -211,33 +395,39 @@
     pr.appendChild(el('span', 'msa-price', p.price));
     pr.appendChild(el('span', 'msa-term', '  ·  ' + p.term));
     card.appendChild(pr);
+    var incDetails = el('details', 'msa-details');
+    incDetails.appendChild(el('summary', null, 'Какво включва'));
     var inc = el('ul', 'msa-inc');
     p.includes.forEach(function (t) { inc.appendChild(el('li', null, t)); });
-    card.appendChild(inc);
+    incDetails.appendChild(inc);
+    card.appendChild(incDetails);
     body.appendChild(card);
-    whyLines().forEach(function (t) { body.appendChild(el('p', 'msa-note', t)); });
-    body.appendChild(el('p', 'msa-note', p.alt));
     if (state.need === 'prodazhbi') {
       body.appendChild(el('p', 'msa-note', 'Честно: статичен сайт не е пълен онлайн магазин с количка и плащания. За малко артикули поръчките идват по телефона и Viber. За истински магазин ще го обсъдим отделно — без да ти продаваме излишно.'));
     }
+    var whyDetails = el('details', 'msa-details');
+    whyDetails.appendChild(el('summary', null, 'Защо този пакет и примери'));
+    whyLines().forEach(function (t) { whyDetails.appendChild(el('p', 'msa-note', t)); });
+    whyDetails.appendChild(el('p', 'msa-note', p.alt));
     if (state.branch && state.branch.real && state.branch.real.length) {
-      body.appendChild(el('p', 'msa-note', 'Виж истински сайт, който сме направили:'));
+      whyDetails.appendChild(el('p', 'msa-note', 'Виж истински сайт, който сме направили:'));
       state.branch.real.forEach(function (r) {
         var ra = el('a', 'msa-demo', r.name + ' (' + r.kind + ') →');
         ra.href = r.url; ra.target = '_blank'; ra.rel = 'noopener';
-        body.appendChild(ra);
+        whyDetails.appendChild(ra);
       });
     }
     if (state.branch && state.branch.demo) {
       var a = el('a', 'msa-demo', 'Виж демо сайт за ' + state.branch.demoLabel + ' →');
       a.href = DEMO + state.branch.demo; a.target = '_blank'; a.rel = 'noopener';
-      body.appendChild(a);
+      whyDetails.appendChild(a);
     }
     var demoPanel = el('a', 'msa-demo', 'Виж как работи панелът за редакции →');
     demoPanel.href = 'https://demo.moverstudio.online/kalkulator-demo/';
     demoPanel.target = '_blank'; demoPanel.rel = 'noopener';
-    body.appendChild(demoPanel);
-    body.appendChild(el('p', 'msa-note', 'Искаш да го обсъдим? Звънни или пиши — отговаря Иван лично, не кол център.'));
+    whyDetails.appendChild(demoPanel);
+    body.appendChild(whyDetails);
+    body.appendChild(el('p', 'msa-note', 'Искаш да го обсъдим? Звънни или пиши — отговаря Иван лично. Фреди Мъркюри вече одобри.'));
     var cta = el('div', 'msa-cta');
     var call = el('a', 'msa-call', 'Обади се'); call.href = 'tel:+359877845569';
     var vib = el('a', 'msa-viber', 'Пиши във Viber'); vib.href = 'viber://chat?number=%2B359877845569';
@@ -246,6 +436,7 @@
     body.appendChild(el('p', 'msa-trust', 'Плащане 50/50 · домейн и хостинг на твое име · сайтът е твой'));
     var restart = el('button', 'msa-restart', 'Започни отначало'); restart.type = 'button';
     restart.addEventListener('click', function () {
+      stopPurr();
       state = { step: 1, branch: null, branchText: '', site: null, need: null };
       save(); render();
     });
@@ -276,24 +467,33 @@
       var q = document.getElementById('msa-question');
       if (q) q.focus({ preventScroll: true });
     } else {
+      stopPurr();
       launcher.focus({ preventScroll: true });
     }
   }
 
   function init() {
     var style = el('style'); style.textContent = css; document.head.appendChild(style);
-    launcher = el('button', 'msa-btn', '💬');
+    launcher = el('button', 'msa-btn');
+    var launcherImg = el('img');
+    launcherImg.src = FREDI_IMG;
+    launcherImg.alt = '';
+    launcherImg.width = 200; launcherImg.height = 200;
+    launcher.appendChild(launcherImg);
     launcher.type = 'button';
-    launcher.setAttribute('aria-label', 'Помощник за избор на сайт — 3 въпроса');
+    launcher.setAttribute('aria-label', 'Фреди Мъркюри, главен консултант — помощник за избор на сайт, 3 въпроса');
     launcher.setAttribute('aria-expanded', 'false');
     panel = el('div', 'msa-panel');
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Помощник за избор на сайт');
+    panel.setAttribute('aria-label', 'Фреди Мъркюри, главен консултант — помощник за избор на сайт');
     var head = el('div', 'msa-head');
-    var titles = el('div');
-    titles.appendChild(el('div', 'msa-kicker', 'MOVER STUDIO'));
-    titles.appendChild(el('div', 'msa-title', 'Помощник за избор'));
-    titles.appendChild(el('div', 'msa-frame', '3 въпроса · около 30 секунди · без имейл'));
+    var titles = el('div', 'msa-fredi');
+    titles.appendChild(frediAvatar());
+    var titleText = el('div');
+    titleText.appendChild(el('div', 'msa-kicker', 'MOVER STUDIO'));
+    titleText.appendChild(el('div', 'msa-title', 'Фреди Мъркюри, главен консултант'));
+    titleText.appendChild(el('div', 'msa-frame', '3 въпроса · около 30 секунди · без имейл'));
+    titles.appendChild(titleText);
     var close = el('button', 'msa-close', '×'); close.type = 'button';
     close.setAttribute('aria-label', 'Затвори помощника');
     close.addEventListener('click', function () { setOpen(false); });
