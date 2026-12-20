@@ -409,7 +409,7 @@
     else lines.push('Не си сигурен за сегашния сайт — ще го погледнем заедно, преди да решиш каквото и да е.');
     if (state.need === 'google') lines.push('Най-важно ти е да те намират и да ти звънят — затова телефонът и услугите са на преден план.');
     else if (state.need === 'seriozno') lines.push('Искаш да изглеждаш сериозно — чист дизайн и реални снимки вършат тази работа.');
-    else if (state.need === 'prodazhbi') lines.push('Искаш онлайн продажби — затова първо разделяме витрината от склада: бърза HTML витрина отпред, а ако трябват количка и плащания, скрит WordPress отзад.');
+    else if (state.need === 'prodazhbi') lines.push('Искаш онлайн продажби — затова препоръчваме по-големия пакет с място за продукти и запитвания.');
     else lines.push('Още не знаеш кое е най-важното — започваме с най-малкия пакет, който върши работа, без да плащаш за излишно.');
     return lines;
   }
@@ -444,11 +444,7 @@
     card.appendChild(incDetails);
     body.appendChild(card);
     if (state.need === 'prodazhbi') {
-      body.appendChild(el('p', 'msa-note', 'Честно: статичен сайт не е пълен онлайн магазин с количка и плащания. За малко артикули поръчките идват по телефона и Viber. Ако ти трябва истински магазин, Фреди одобрява headless варианта: бърза HTML витрина отпред за скорост и Google, скрит WordPress/WooCommerce отзад за продукти, плащания и акаунти. Цената е след разговор, според продуктите и плащанията — не измисляме число, преди да видим магазина.'));
-      var headless = el('a', 'msa-demo', 'Онлайн магазин без бавен сайт →');
-      headless.href = '/online-magazin-bez-baven-sait.html';
-      headless.target = '_blank'; headless.rel = 'noopener';
-      body.appendChild(headless);
+      body.appendChild(el('p', 'msa-note', 'Честно: статичен сайт не е пълен онлайн магазин с количка и плащания. За малко артикули поръчките идват по телефона и Viber. За истински магазин ще го обсъдим отделно — без да ти продаваме излишно.'));
     }
     var whyDetails = el('details', 'msa-details');
     whyDetails.appendChild(el('summary', null, 'Защо този пакет · виж пример'));
@@ -472,9 +468,9 @@
     if (!(state.branch && ((state.branch.real && state.branch.real.length) || state.branch.demo))) {
       whyDetails.appendChild(el('p', 'msa-note', 'За твоя бранш нямаме готов пример за показване, но това не е проблем — сайтът се прави с твоите текстове, снимки, услуги и цени, не по чужд шаблон.'));
     }
-    whyDetails.appendChild(el('p', 'msa-note', 'А тук виж панела за редакции: това е мястото, откъдето собственикът сам сменя текстове, снимки и цени, без да пипа код и без да може да счупи сайта. Отвори демото на панела и пробвай сам — без парола. Промените ще се виждат само при теб. На твоя сайт ще влизаш с парола и промените ще се запазват.'));
-    var demoPanel = el('a', 'msa-demo', 'Пробвай панела сам — без парола →');
-    demoPanel.href = 'https://demo.moverstudio.online/kalkulator-demo/#admin-demo';
+    whyDetails.appendChild(el('p', 'msa-note', 'А тук виж панела за редакции: това е мястото, откъдето собственикът сам сменя текстове, снимки и цени, без да пипа код и без да може да счупи сайта.'));
+    var demoPanel = el('a', 'msa-demo', 'Отвори демото на панела за редакции →');
+    demoPanel.href = 'https://demo.moverstudio.online/kalkulator-demo/';
     demoPanel.target = '_blank'; demoPanel.rel = 'noopener';
     whyDetails.appendChild(demoPanel);
     body.appendChild(whyDetails);
@@ -561,4 +557,66 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+/* Фреди обикаля с клиента — DeskPet на MOVER Studio */
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (localStorage.getItem('fredi-pet')==='off') return;
+  var css=document.createElement('style');
+  css.textContent='#fredi-pet{position:fixed;left:0;top:0;width:150px;height:248px;pointer-events:none;z-index:9998;will-change:transform}'
+  +'#fredi-pet .layer{position:absolute;left:0;bottom:0;background-repeat:no-repeat;transition:none}'
+  +'#fredi-pet .walk-layer{width:150px;height:132px;background-image:url(/images/fredi-walk.webp);background-size:600px 132px;opacity:0}'
+  +'#fredi-pet.walk .walk-layer{animation:fredi-walk .55s steps(4) infinite;opacity:1}'
+  +'@keyframes fredi-walk{from{background-position:0 0}to{background-position:-600px 0}}'
+  +'#fredi-pet .sit-layer{width:130px;height:248px;left:10px;background-image:url(/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;opacity:1}'
+  +'#fredi-pet.walk .sit-layer{opacity:0}'
+  +'#fredi-pet .action-layer{width:180px;height:223px;left:-15px;background-image:url(/images/fredi-actions.webp);background-size:720px 223px;opacity:0}'
+  +'#fredi-pet.action .action-layer{opacity:1}#fredi-pet.action .sit-layer,#fredi-pet.action .walk-layer{opacity:0}'
+    +'#fredi-pet .lick-layer{width:180px;height:261px;left:-15px;background-image:url(/images/fredi-lick.webp);background-size:720px 261px;opacity:0}'
+  +'#fredi-pet.lick .lick-layer{animation:fredi-lick 1.15s steps(4) infinite;opacity:1}'
+  +'@keyframes fredi-lick{from{background-position:0 0}to{background-position:-720px 0}}'
+  +'#fredi-pet.action .sit-layer,#fredi-pet.lick .sit-layer,#fredi-pet.lick .action-layer{visibility:hidden}'
+  +'#fredi-pet.sleep .action-layer{animation:fredi-sleep 3.2s ease-in-out infinite}'
+  +'@keyframes fredi-sleep{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}'
+  +'#fredi-purr-btn{position:fixed;left:118px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 12px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}'
+  +'#fredi-pet-off{position:fixed;left:14px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 14px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}';
+  document.head.appendChild(css);
+  var cat=document.createElement('div'); cat.id='fredi-pet'; cat.setAttribute('aria-hidden','true');
+  cat.innerHTML='<div class="layer walk-layer"></div><div class="layer sit-layer"></div><div class="layer action-layer"></div><div class="layer lick-layer"></div>';
+  var btn=document.createElement('button'); btn.id='fredi-pet-off'; btn.textContent='🐱 Фреди: вкл.';
+  btn.onclick=function(){ localStorage.setItem('fredi-pet','off'); cat.remove(); btn.remove(); pbtn.remove(); };
+  var purr=new Audio('/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
+  var pbtn=document.createElement('button'); pbtn.id='fredi-purr-btn';
+  var soundOn=localStorage.getItem('fredi-purr')==='on';
+  pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане';
+  pbtn.onclick=function(){ soundOn=!soundOn; localStorage.setItem('fredi-purr',soundOn?'on':'off'); pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане'; if(soundOn){purr.play().catch(function(){});}else{purr.pause();} };
+  document.body.appendChild(cat); document.body.appendChild(btn); document.body.appendChild(pbtn);
+  var x=innerWidth-160,y=innerHeight-160,tx=x,ty=y,flip=1,state='sit',lastMove=Date.now();
+  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;lastMove=Date.now();},{passive:true});
+  (function loop(){
+    if(document.hidden){requestAnimationFrame(loop);return;}
+    var dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy),now=Date.now(),idleFor=now-lastMove,idle=idleFor>3000;
+    if(state==='sit'&&d>150)state='walk';
+    if(state==='walk'&&d<80)state='sit';
+    if(state==='walk'){
+      var step=Math.min(4.2,Math.max(.5,(d-80)*.05));
+      x+=dx/d*step;y+=dy/d*step;if(Math.abs(dx)>12)flip=dx<0?-1:1;
+      cat.classList.add('walk');cat.classList.remove('action','lick','sleep');
+    }else{
+      cat.classList.remove('walk');
+      var sit=cat.querySelector('.sit-layer'),act=cat.querySelector('.action-layer');
+      if(idleFor>15000){cat.classList.add('action','sleep');cat.classList.remove('lick');act.style.backgroundPosition='-360px 0';}
+      else if(idleFor>8000){cat.classList.add('lick');cat.classList.remove('action','sleep');}
+      else{
+        cat.classList.remove('action','lick','sleep');
+        var frame=idle?4:Math.round((Math.max(-1,Math.min(1,-dx/340))+1)/2*7);
+        sit.style.backgroundPosition=(-frame*130)+'px 0';
+      }
+    }
+    if(soundOn&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
+    var bob=state==='walk'?Math.sin(now/90)*3:0;
+    var sc=innerWidth<640?0.62:1; cat.style.transform='translate('+(x-75)+'px,'+(y-40+bob)+'px) scaleX('+(flip*sc)+') scaleY('+sc+')';
+    requestAnimationFrame(loop);
+  })();
 })();
