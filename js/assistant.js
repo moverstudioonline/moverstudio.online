@@ -41,15 +41,19 @@
     magazin: ['магазин','дрехи','обувки','стоки','търговия','бутик','продавам','онлайн магазин','втора употреба','second hand'],
     kashta: ['къща за гости','хотел','нощувк','апартамент','стаи под наем','настаняване','вила'],
     schetovodstvo: ['счетовод','счетоводител','данъц','трз','заплати','фирма и документи'],
-    mebeli: ['мебел','кухн','гардероб','дърводелец','шкаф','врати','паркет','ремонт'],
+    mebeli: ['мебел','кухн','гардероб','дърводелец','шкаф','врати','паркет'],
     video: ['видеонаблюдение','камер','охрана','аларм','сигурност','домофон']
   };
   function matchBranch(text) {
-    var t = ' ' + text.toLowerCase() + ' ';
+    var words = text.toLowerCase().split(/[^a-zа-я0-9]+/i).filter(Boolean);
+    var joined = ' ' + words.join(' ') + ' ';
     var best = null, bestLen = 0;
     Object.keys(SYNONYMS).forEach(function (id) {
       SYNONYMS[id].forEach(function (k) {
-        if (t.indexOf(k) !== -1 && k.length > bestLen) { bestLen = k.length; best = id; }
+        var hit = k.length <= 4
+          ? words.indexOf(k) !== -1
+          : joined.indexOf(' ' + k) !== -1;
+        if (hit && k.length > bestLen) { bestLen = k.length; best = id; }
       });
     });
     if (!best) return null;
@@ -59,12 +63,12 @@
   var PACKS = {
     vizitka: {
       name: 'Пакет „Визитка“', price: '400 €', term: 'готов за 3–5 дни',
-      includes: ['1–5 страници: услуги, цени и снимки', 'Телефон на видно място, бутон за обаждане', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име, плащаш веднъж'],
+      includes: ['1–5 страници: услуги, цени и снимки', 'Телефон на видно място, бутон за обаждане', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име; изработката се плаща веднъж'],
       alt: 'По-големият пакет има смисъл само ако имаш много услуги, няколко района или езици.'
     },
     korporativen: {
       name: 'Корпоративен пакет', price: '1000 €', term: 'готов за 10–14 дни',
-      includes: ['5–15 страници, отделна за всяка услуга', 'Екип, проекти и запитвания', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име, плащаш веднъж'],
+      includes: ['5–15 страници, отделна за всяка услуга', 'Екип, проекти и запитвания', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име; изработката се плаща веднъж'],
       alt: 'Ако услугите са малко и продаваш по телефона, „Визитка“ за 400 € ще ти свърши същата работа.'
     },
     migratsiya: {
@@ -79,9 +83,16 @@
   var state = { step: 1, branch: null, branchText: '', site: null, need: null };
   try {
     var saved = sessionStorage.getItem('msa-state-v3');
-    if (saved) { var s = JSON.parse(saved); if (s && s.step >= 1 && s.step <= 4) state = s; }
+    if (saved) { var s = JSON.parse(saved);
+      var foundBranch = s.branchId ? BRANCHES.filter(function (b) { return b.id === s.branchId; })[0] : null;
+      var okBranch = !s.branchId || !!foundBranch;
+      if (s && s.step >= 1 && s.step <= 4 && okBranch &&
+          (!s.site || SITE_LABEL[s.site]) && (!s.need || NEED_LABEL[s.need]) &&
+          typeof s.branchText === 'string') { state = { step: s.step, branch: foundBranch || null, branchText: s.branchText, site: s.site || null, need: s.need || null }; } }
   } catch (e) {}
-  function save() { try { sessionStorage.setItem('msa-state-v3', JSON.stringify(state)); } catch (e) {} }
+  function save() { try { var copy = { step: state.step, branchId: state.branch ? state.branch.id : null,
+      branchText: state.branchText, site: state.site, need: state.need };
+      sessionStorage.setItem('msa-state-v3', JSON.stringify(copy)); } catch (e) {} }
 
   var css = [
     '.msa-btn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:none;background:#8f4722;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 24px rgba(26,30,34,.28);z-index:9998;transition:transform .18s}',
@@ -92,7 +103,7 @@
     '@keyframes msa-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
     '@keyframes msa-step{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}',
     '.msa-anim{animation:msa-step .18s ease-out}',
-    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 96px);padding:18px}}',
+    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;top:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:none;padding:14px 16px}.msa-title{font-size:18px}.msa-live{flex-basis:44px;width:44px;height:68px}.msa-live i{height:68px;background-size:285px 68px;background-position:-142px 0}.msa-progress{margin-top:8px}.msa-bar{margin-bottom:10px}.msa-why{margin-bottom:10px}.msa-opts button,.msa-grid button{min-height:48px;padding:11px 12px}.msa-cta{position:sticky;bottom:-14px;background:#f4f0e8;padding:10px 0 14px;margin-top:8px}.msa-panel{scroll-padding-bottom:96px}}',
     '@media(prefers-reduced-motion:reduce){.msa-panel.open,.msa-anim{animation:none}.msa-btn{transition:none}.msa-bar i{transition:none}}',
     '.msa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}',
     '.msa-kicker{font-size:11px;letter-spacing:.12em;color:#8f4722;font-weight:800}',
@@ -145,21 +156,55 @@
     '.msa-approve{display:flex;gap:10px;align-items:center;background:rgba(143,71,34,.09);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14.5px;line-height:1.45}',
     '.msa-approve .msa-avatar{flex-basis:40px;width:40px;height:40px}',
     '.msa-purr{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(143,71,34,.55);background:#fff;color:#8f4722;font-weight:800;font-size:13.5px;cursor:pointer}',
-    '.msa-purr:hover{background:rgba(143,71,34,.08)}'
+    '.msa-purr:hover{background:rgba(143,71,34,.08)}',
+    '.msa-live{flex:0 0 52px;width:52px;height:84px;overflow:visible;position:relative}',
+    '.msa-live i{position:absolute;left:5px;bottom:2px;width:42px;height:80px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp?v=2);background-size:336px 80px;background-position:-168px 0;transition:transform .25s ease}',
+    '.msa-live i.body{clip-path:inset(34% 0 0 0)}',
+    '.msa-live i.head{clip-path:inset(0 0 60% 0);transform-origin:50% 40%}',
+    '.msa-live.look-left i.head{transform:rotate(-5deg)}',
+    '.msa-live.look-right i.head{transform:rotate(5deg)}',
+    '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
+    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(5px) scaleY(.85)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(5px) scaleY(.85)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(3px) scaleY(.9)}}',
+    'body.msa-open #fredi-pet,body.msa-open #fredi-pet-off,body.msa-open #fredi-purr-btn{visibility:hidden}',
+    '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  var panel, body, launcher;
+  var panel, body, launcher, inertLocked = [];
 
-  var FREDI_IMG = '/images/fredi.webp';
-  function frediAvatar() {
+  var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
+  var FREDI_IMG_FALLBACK = 'https://moverstudio.online/images/fredi.jpg';
+  var liveFredi = null, nodTimer = null, nodStep = -1, transitionTimer = null;
+  function frediAvatar(approve) {
     var a = el('div', 'msa-avatar');
     var img = el('img');
-    img.src = FREDI_IMG;
-    img.alt = 'Фреди Мъркюри, главен консултант';
+    img.onerror = function () { img.onerror = null; img.src = FREDI_IMG_FALLBACK; };
+    img.src = FREDI_IMG; if (approve) img.style.objectPosition = '50% 15%';
+    img.alt = '';
     img.width = 200; img.height = 200; img.loading = 'lazy';
     a.appendChild(img);
+    a.setAttribute('aria-hidden', 'true');
     return a;
+  }
+  function liveFrediEl() {
+    liveFredi = el('div', 'msa-live');
+    liveFredi.setAttribute('aria-hidden', 'true');
+    liveFredi.appendChild(el('i', 'body')); liveFredi.appendChild(el('i', 'head'));
+    return liveFredi;
+  }
+  function frediLook(btn) {
+    if (!liveFredi || !btn) return;
+    var r = btn.getBoundingClientRect(), f = liveFredi.getBoundingClientRect();
+    liveFredi.classList.toggle('look-left', r.left + r.width / 2 < f.left + f.width / 2);
+    liveFredi.classList.toggle('look-right', r.left + r.width / 2 >= f.left + f.width / 2);
+  }
+  function frediNod() {
+    if (!liveFredi || liveFredi.classList.contains('nod')) return;
+    liveFredi.classList.remove('nod');
+    void liveFredi.offsetWidth;
+    liveFredi.classList.add('nod');
+    clearTimeout(nodTimer);
+    nodTimer = setTimeout(function () { if (liveFredi) liveFredi.classList.remove('nod'); }, 950);
   }
 
   /* Мъркането на Фреди Мъркюри: истински запис от /audio/purr.mp3 (обществено достояние,
@@ -167,13 +212,15 @@
      синтезирано локално с Web Audio — ниско пулсиране около 24 Hz върху тихи хармоници. */
   var purrMuted = false;
   try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
-  var purrCtx = null, purrNodes = null, purrTimer = null, purrBtn = null, pendingPurr = false;
+  var purrCtx = null, purrNodes = null, purrTimer = null, purrFadeTimer = null, purrBtn = null;
   var purrAudio = null, purrGen = 0;
   function purrReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
+  function isMuted() { try { return localStorage.getItem('msa-purr-muted') === '1'; } catch (e) { return purrMuted; } }
   function purrBtnText() {
     if (!purrBtn) return;
+    purrMuted = isMuted();
     if (purrNodes) purrBtn.textContent = '⏸ Спри мъркането';
     else if (purrMuted) purrBtn.textContent = '🔇 Мъркането е изключено — включи го';
     else purrBtn.textContent = '🔊 Чуй Фреди Мъркюри да мърка';
@@ -182,6 +229,7 @@
   function stopPurr() {
     purrGen++;
     if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+    if (purrFadeTimer) { clearInterval(purrFadeTimer); purrFadeTimer = null; }
     if (purrAudio) {
       try { purrAudio.pause(); purrAudio.currentTime = 0; } catch (e) {}
       purrAudio = null;
@@ -199,13 +247,14 @@
     }
     purrBtnText();
   }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopPurr(); });
   function startSynthPurr() {
     if (purrMuted || purrNodes) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
       if (!purrCtx) purrCtx = new AC();
-      if (purrCtx.state === 'suspended') purrCtx.resume();
+      if (purrCtx.state === 'suspended') { var rp = purrCtx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
       var ctx = purrCtx, now = ctx.currentTime, dur = 5;
       var master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
@@ -248,6 +297,7 @@
     } catch (e) { purrNodes = null; purrBtnText(); }
   }
   function startPurr() {
+    purrMuted = isMuted();
     if (purrMuted || purrNodes) return;
     var gen = ++purrGen, fellBack = false;
     function fallback() {
@@ -258,7 +308,7 @@
       startSynthPurr();
     }
     try {
-      var audio = new Audio('/audio/purr.mp3');
+      var audio = new Audio('https://moverstudio.online/audio/purr.mp3');
       audio.preload = 'auto';
       audio.volume = 0.9;
       purrAudio = audio;
@@ -271,8 +321,18 @@
       });
       purrTimer = setTimeout(function () {
         if (gen !== purrGen) return;
-        purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText();
-      }, 5400);
+        /* Плавно затихване и спиране на реалния запис, не само зануляване. */
+        var fadeSteps = 0;
+        purrFadeTimer = setInterval(function () { var fade = purrFadeTimer;
+          if (gen !== purrGen) { clearInterval(fade); return; }
+          fadeSteps++;
+          try { audio.volume = Math.max(0, audio.volume - 0.15); } catch (e) {}
+          /* iOS Safari: volume е само за четене — спираме твърдо след затихването. */
+          if (fadeSteps >= 7) { clearInterval(fade); purrFadeTimer = null;
+            try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+            purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText(); }
+        }, 90);
+      }, 4800);
       purrBtnText();
       var playPromise = audio.play();
       if (playPromise && playPromise.catch) playPromise.catch(fallback);
@@ -318,10 +378,26 @@
     return b;
   }
   function choose(btn, fn) {
-    btn.addEventListener('click', function () {
+    var downX = null, downY = null;
+    btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') frediLook(btn); });
+    btn.addEventListener('focus', function () { if (btn.matches(':focus-visible')) frediLook(btn); });
+    btn.addEventListener('pointerdown', function (e) { downX = e.clientX; downY = e.clientY; frediLook(btn); });
+    btn.addEventListener('pointercancel', function () { downX = downY = null; });
+    btn.addEventListener('click', function (e) {
+      if (btn.disabled) return;
+      /* Скрол на телефон започва с докосване — ако пръстът се е преместил, това не е избор. */
+      if (downX !== null && Math.hypot(e.clientX - downX, e.clientY - downY) > 12) { downX = downY = null; return; }
+      downX = downY = null;
+      btn.disabled = true;
       btn.classList.add('sel');
       btn.setAttribute('aria-pressed', 'true');
-      setTimeout(fn, 260);
+      frediNod();
+      /* iOS Safari: мъркането тръгва синхронно в клика на последния въпрос,
+         не след кимването, иначе play() може да бъде блокиран. */
+      if (state.step === 3 && !purrReducedMotion()) startPurr();
+      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(function () { transitionTimer = null; fn(); }, reduced ? 60 : 360);
     });
   }
 
@@ -369,10 +445,16 @@
     var send = el('button', null, '→'); send.type = 'button';
     send.setAttribute('aria-label', 'Продължи');
     function submit() {
+      if (send.disabled) return;
       var t = (input.value || '').trim();
       if (!t) { input.focus(); return; }
+      send.disabled = true; input.disabled = true;
       var matched = matchBranch(t);
-      state.branch = matched; state.branchText = matched ? '' : t.slice(0, 60); state.step = 2; save(); render();
+      frediNod();
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(function () { transitionTimer = null;
+        state.branch = matched; state.branchText = matched ? '' : t.slice(0, 60); state.step = 2; save(); render();
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 360);
     }
     send.addEventListener('click', submit);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
@@ -389,7 +471,7 @@
     options.forEach(function (o) {
       var b = el('button', state[key] === o[0] ? 'sel' : '', o[1]);
       b.type = 'button';
-      choose(b, function () { state[key] = o[0]; state.step = next; if (next === 4) pendingPurr = true; save(); render(); });
+      choose(b, function () { state[key] = o[0]; state.step = next; save(); render(); });
       opts.appendChild(b);
     });
     body.appendChild(opts);
@@ -403,9 +485,9 @@
   }
   function whyLines() {
     var lines = [];
-    if (state.site === 'wordpress') lines.push('Имаш WordPress — пренасянето е по-евтино и по-бързо от нов сайт, а се отърваваш от плъгините и поддръжката.');
+    if (state.site === 'wordpress') lines.push('Имаш WordPress — при обикновен фирмен сайт пренасянето обикновено е по-евтино от нов; цената и срокът се определят след преглед на сегашния сайт.');
     else if (state.site === 'nyamam') lines.push('Нямаш сайт — започваме от нулата с точно толкова страници, колкото ти трябват.');
-    else if (state.site === 'star') lines.push('Старият сайт ти пречи повече, отколкото помага — нов, бърз и четим от телефон ще го замени.');
+    else if (state.site === 'star') lines.push('Ако старият сайт е бавен или труден за телефон, нов и бърз ще го замени.');
     else lines.push('Не си сигурен за сегашния сайт — ще го погледнем заедно, преди да решиш каквото и да е.');
     if (state.need === 'google') lines.push('Най-важно ти е да те намират и да ти звънят — затова телефонът и услугите са на преден план.');
     else if (state.need === 'seriozno') lines.push('Искаш да изглеждаш сериозно — чист дизайн и реални снимки вършат тази работа.');
@@ -419,14 +501,10 @@
     var who = state.branch ? state.branch.label.toLowerCase() : state.branchText;
     body.appendChild(question('Фреди Мъркюри одобрява: ето какво ти пасва'));
     var approve = el('div', 'msa-approve');
-    approve.appendChild(frediAvatar());
+    approve.appendChild(frediAvatar(true));
     approve.appendChild(el('span', null, 'Прегледах отговорите ти. Иван ще свърши работата, аз вече съм одобрил пакета.'));
     body.appendChild(approve);
     body.appendChild(purrButton());
-    if (pendingPurr) {
-      pendingPurr = false;
-      if (!purrMuted && !purrReducedMotion()) startPurr();
-    }
     var recap = el('p', 'msa-recap', 'Каза: ' + who + ', ' + (SITE_LABEL[state.site] || '') + ', и искаш ' + (NEED_LABEL[state.need] || '') + '.');
     body.appendChild(recap);
     var card = el('div', 'msa-card');
@@ -483,7 +561,7 @@
     body.appendChild(el('p', 'msa-trust', 'Плащане 50/50 · домейн и хостинг на твое име · сайтът е твой'));
     var restart = el('button', 'msa-restart', 'Започни отначало'); restart.type = 'button';
     restart.addEventListener('click', function () {
-      stopPurr();
+      cleanupAdvisor();
       state = { step: 1, branch: null, branchText: '', site: null, need: null };
       save(); render();
     });
@@ -507,22 +585,56 @@
     if (q && panel.classList.contains('open')) q.focus({ preventScroll: true });
   }
 
-  function setOpen(open) {
-    panel.classList.toggle('open', open);
-    launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) {
+  function cleanupAdvisor() {
+    clearTimeout(nodTimer); nodTimer = null; nodStep = -1;
+    if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = null; render(); }
+    if (liveFredi) liveFredi.classList.remove('nod', 'look-left', 'look-right');
+    stopPurr();
+  }
+  /* Един общ път за затваряне: X, ESC и клик извън панела минават оттук,
+     за да не остане основният Фреди скрит или мъркането да продължи. */
+  function closeAdvisor() {
+    if (!panel.classList.contains('open')) return;
+    panel.classList.remove('open');
+    document.body.classList.remove('msa-open');
+    inertLocked.forEach(function (n) { n.inert = false; }); inertLocked = [];
+    document.dispatchEvent(new Event('msa-closed'));
+    launcher.setAttribute('aria-expanded', 'false');
+    cleanupAdvisor();
+    launcher.focus({ preventScroll: true });
+  }
+  function openAdvisor() {
+    panel.classList.add('open');
+    document.body.classList.add('msa-open');
+    inertLocked = [];
+    Array.prototype.forEach.call(document.body.children, function (n) {
+      if (n !== panel && n !== launcher && 'inert' in n && !n.inert) { n.inert = true; inertLocked.push(n); }
+    });
+    document.dispatchEvent(new Event('msa-opened'));
+    launcher.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(function () {
       var q = document.getElementById('msa-question');
-      if (q) q.focus({ preventScroll: true });
-    } else {
-      stopPurr();
-      launcher.focus({ preventScroll: true });
-    }
+      if (q && panel.classList.contains('open')) q.focus({ preventScroll: true });
+    });
+  }
+  function trapFocus(e) {
+    if (e.key !== 'Tab' || !panel.classList.contains('open')) return;
+    var items = panel.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), summary');
+    var list = [];
+    items.forEach(function (n) { if (n.getClientRects().length || n === document.activeElement) list.push(n); });
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
   function init() {
     var style = el('style'); style.textContent = css; document.head.appendChild(style);
+    var preload = el('link'); preload.rel = 'preload'; preload.as = 'image'; preload.href = FREDI_IMG;
+    document.head.appendChild(preload);
     launcher = el('button', 'msa-btn');
     var launcherImg = el('img');
+    launcherImg.onerror = function () { launcherImg.onerror = null; launcherImg.src = FREDI_IMG_FALLBACK; };
     launcherImg.src = FREDI_IMG;
     launcherImg.alt = '';
     launcherImg.width = 200; launcherImg.height = 200;
@@ -532,10 +644,11 @@
     launcher.setAttribute('aria-expanded', 'false');
     panel = el('div', 'msa-panel');
     panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Фреди Мъркюри, главен консултант — помощник за избор на сайт');
     var head = el('div', 'msa-head');
     var titles = el('div', 'msa-fredi');
-    titles.appendChild(frediAvatar());
+    titles.appendChild(liveFrediEl());
     var titleText = el('div');
     titleText.appendChild(el('div', 'msa-kicker', 'MOVER STUDIO'));
     titleText.appendChild(el('div', 'msa-title', 'Фреди Мъркюри, главен консултант'));
@@ -543,13 +656,21 @@
     titles.appendChild(titleText);
     var close = el('button', 'msa-close', '×'); close.type = 'button';
     close.setAttribute('aria-label', 'Затвори помощника');
-    close.addEventListener('click', function () { setOpen(false); });
+    close.addEventListener('click', closeAdvisor);
     head.appendChild(titles); head.appendChild(close); panel.appendChild(head);
     body = el('div'); panel.appendChild(body);
     render();
-    launcher.addEventListener('click', function () { setOpen(!panel.classList.contains('open')); });
+    launcher.addEventListener('click', function () {
+      if (panel.classList.contains('open')) closeAdvisor(); else openAdvisor();
+    });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false);
+      if (e.key === 'Escape') closeAdvisor();
+      trapFocus(e);
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!panel.classList.contains('open')) return;
+      if (panel.contains(e.target) || launcher.contains(e.target)) return;
+      closeAdvisor();
     });
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
@@ -561,41 +682,68 @@
 
 /* Фреди обикаля с клиента — DeskPet на MOVER Studio */
 (function(){
+  function initDeskPet(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (localStorage.getItem('fredi-pet')==='off') return;
+  try { if (localStorage.getItem('fredi-pet')==='off') return; } catch(e) {}
   var css=document.createElement('style');
   css.textContent='#fredi-pet{position:fixed;left:0;top:0;width:150px;height:248px;pointer-events:none;z-index:9998;will-change:transform}'
   +'#fredi-pet .layer{position:absolute;left:0;bottom:0;background-repeat:no-repeat;transition:none}'
-  +'#fredi-pet .walk-layer{width:150px;height:132px;background-image:url(/images/fredi-walk.webp);background-size:600px 132px;opacity:0}'
+  +'#fredi-pet .walk-layer{width:150px;height:132px;background-image:url(https://moverstudio.online/images/fredi-walk.webp?v=2);background-size:600px 132px;opacity:0}'
   +'#fredi-pet.walk .walk-layer{animation:fredi-walk .55s steps(4) infinite;opacity:1}'
   +'@keyframes fredi-walk{from{background-position:0 0}to{background-position:-600px 0}}'
-  +'#fredi-pet .sit-layer{width:130px;height:248px;left:10px;background-image:url(/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;opacity:1}'
+  +'#fredi-pet .sit-layer{width:130px;height:248px;left:10px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp?v=2);background-size:1040px 248px;background-position:-520px 0;opacity:1}'
   +'#fredi-pet.walk .sit-layer{opacity:0}'
-  +'#fredi-pet .action-layer{width:180px;height:223px;left:-15px;background-image:url(/images/fredi-actions.webp);background-size:720px 223px;opacity:0}'
+  +'#fredi-pet .action-layer{width:180px;height:223px;left:-15px;background-image:url(https://moverstudio.online/images/fredi-actions.webp?v=2);background-size:720px 223px;opacity:0}'
   +'#fredi-pet.action .action-layer{opacity:1}#fredi-pet.action .sit-layer,#fredi-pet.action .walk-layer{opacity:0}'
-    +'#fredi-pet .lick-layer{width:180px;height:261px;left:-15px;background-image:url(/images/fredi-lick.webp);background-size:720px 261px;opacity:0}'
+    +'#fredi-pet .lick-layer{width:180px;height:261px;left:-15px;background-image:url(https://moverstudio.online/images/fredi-lick.webp?v=2);background-size:720px 261px;opacity:0}'
   +'#fredi-pet.lick .lick-layer{animation:fredi-lick 1.15s steps(4) infinite;opacity:1}'
   +'@keyframes fredi-lick{from{background-position:0 0}to{background-position:-720px 0}}'
   +'#fredi-pet.action .sit-layer,#fredi-pet.lick .sit-layer,#fredi-pet.lick .action-layer{visibility:hidden}'
   +'#fredi-pet.sleep .action-layer{animation:fredi-sleep 3.2s ease-in-out infinite}'
   +'@keyframes fredi-sleep{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}'
-  +'#fredi-purr-btn{position:fixed;left:118px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 12px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}'
+  +'#fredi-purr-btn{position:fixed;left:136px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 12px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}'
   +'#fredi-pet-off{position:fixed;left:14px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 14px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}';
   document.head.appendChild(css);
   var cat=document.createElement('div'); cat.id='fredi-pet'; cat.setAttribute('aria-hidden','true');
   cat.innerHTML='<div class="layer walk-layer"></div><div class="layer sit-layer"></div><div class="layer action-layer"></div><div class="layer lick-layer"></div>';
   var btn=document.createElement('button'); btn.id='fredi-pet-off'; btn.textContent='🐱 Фреди: вкл.';
-  btn.onclick=function(){ localStorage.setItem('fredi-pet','off'); cat.remove(); btn.remove(); pbtn.remove(); };
-  var purr=new Audio('/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
+  btn.onclick=function(){ try{localStorage.setItem('fredi-pet','off');}catch(e){} destroyDeskPet(); };
+  var purr=new Audio(); purr.preload='none'; purr.src='https://moverstudio.online/audio/purr.mp3'; purr.loop=true; purr.volume=.35;
   var pbtn=document.createElement('button'); pbtn.id='fredi-purr-btn';
-  var soundOn=localStorage.getItem('fredi-purr')==='on';
+  var soundOn=false; try{soundOn=localStorage.getItem('fredi-purr')==='on'&&localStorage.getItem('msa-purr-muted')!=='1';}catch(e){}
   pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане';
-  pbtn.onclick=function(){ soundOn=!soundOn; localStorage.setItem('fredi-purr',soundOn?'on':'off'); pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане'; if(soundOn){purr.play().catch(function(){});}else{purr.pause();} };
+  pbtn.onclick=function(){ soundOn=!soundOn; try{localStorage.setItem('fredi-purr',soundOn?'on':'off');localStorage.setItem('msa-purr-muted',soundOn?'0':'1');}catch(e){} pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане'; if(soundOn){purr.play().catch(function(){});}else{purr.pause();} };
   document.body.appendChild(cat); document.body.appendChild(btn); document.body.appendChild(pbtn);
   var x=innerWidth-160,y=innerHeight-160,tx=x,ty=y,flip=1,state='sit',lastMove=Date.now();
-  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;lastMove=Date.now();},{passive:true});
-  (function loop(){
-    if(document.hidden){requestAnimationFrame(loop);return;}
+  function aim(e){
+    /* На телефон няма курсор: Фреди следва пръста, но отместен нагоре-вляво,
+       за да не е под пръста и да не закрива бутони и полета. */
+    if(e.pointerType==='touch'||e.pointerType==='pen'){tx=e.clientX-70;ty=e.clientY-110;}
+    else{tx=e.clientX;ty=e.clientY;}
+    tx=Math.max(60,Math.min(innerWidth-60,tx));
+    ty=Math.max(90,Math.min(innerHeight-40,ty));
+    lastMove=Date.now();
+  }
+  addEventListener('pointermove',aim,{passive:true});
+  addEventListener('pointerdown',aim,{passive:true});
+  var purrPlayFailed=false;
+  function destroyDeskPet(){ destroyed=true; stopLoop(); document.removeEventListener('msa-opened',stopLoop); document.removeEventListener('msa-closed',onClosed); document.removeEventListener('visibilitychange',onVis); try{purr.pause();}catch(e){} removeEventListener('pointermove',aim); removeEventListener('pointerdown',aim); cat.remove(); btn.remove(); pbtn.remove(); }
+  var wasPaused=false, rafId=null, running=false, destroyed=false;
+  function startLoop(){ if(running||destroyed) return; running=true; rafId=requestAnimationFrame(loop); }
+  function stopLoop(){ running=false; if(rafId) cancelAnimationFrame(rafId); rafId=null;
+    if(soundOn&&!purr.paused)purr.pause(); wasPaused=true; }
+  function onClosed(){ try{ if(localStorage.getItem('msa-purr-muted')==='1'){soundOn=false;pbtn.textContent='🔇 мъркане';} }catch(e){}
+    if(!document.hidden) startLoop(); }
+  function onVis(){ if(document.hidden) stopLoop();
+    else if(!document.body.classList.contains('msa-open')) startLoop(); }
+  document.addEventListener('msa-opened',stopLoop);
+  document.addEventListener('msa-closed',onClosed);
+  document.addEventListener('visibilitychange',onVis);
+  function loop(){
+    rafId=null;
+    if(document.hidden||document.body.classList.contains('msa-open')){ stopLoop(); return; }
+    if(wasPaused){wasPaused=false;lastMove=Date.now();
+      x=Math.max(60,Math.min(innerWidth-60,x));y=Math.max(90,Math.min(innerHeight-40,y));tx=x;ty=y;}
     var dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy),now=Date.now(),idleFor=now-lastMove,idle=idleFor>3000;
     if(state==='sit'&&d>150)state='walk';
     if(state==='walk'&&d<80)state='sit';
@@ -614,9 +762,13 @@
         sit.style.backgroundPosition=(-frame*130)+'px 0';
       }
     }
-    if(soundOn&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
+    if(soundOn&&!purrPlayFailed&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){purrPlayFailed=true;});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
     var bob=state==='walk'?Math.sin(now/90)*3:0;
     var sc=innerWidth<640?0.62:1; cat.style.transform='translate('+(x-75)+'px,'+(y-40+bob)+'px) scaleX('+(flip*sc)+') scaleY('+sc+')';
-    requestAnimationFrame(loop);
-  })();
+    if(running) rafId=requestAnimationFrame(loop);
+  }
+  startLoop();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDeskPet);
+  else initDeskPet();
 })();

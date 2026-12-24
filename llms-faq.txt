@@ -284,7 +284,7 @@
 О: Нови секции добавяш сам през панела. За отделна блог статия като самостоятелна оптимизирана HTML страница (цел 95–100 PageSpeed без гаранция) се договаряме със студиото. За много интензивно публикуване (daily) — свържи се за консултация относно подходящото решение.
 
 В: Предлагате ли пълни онлайн магазини?
-О: Специализираме се в продуктови каталози — красиви, светкавично бързи статични страници с продукти, цени и контактна форма за заявки, които собственикът редактира сам през панела. За повечето малки и средни бизнеси това конвертира по-добре от тежък магазин: клиентът вижда продукта за под 1 секунда и веднага се свързва с теб. Ако имаш нужда от реална количка и плащания — това е извън нашия фокус и ще те насочим честно към подходящото решение.
+О: Статичният HTML сайт сам по себе си не е пълен онлайн магазин с количка, плащания и акаунти. За малко артикули предлагаме бърз продуктов каталог с поръчки по телефон/Viber. Когато трябват истинска количка, плащания и акаунти, предлагаме headless вариант: бърза HTML витрина отпред за скорост и класиране и скрит WordPress/WooCommerce отзад за продукти, поръчки, плащания и акаунти. Headless онлайн магазинът е от 1 500 €. Поддръжката на скритата WordPress/WooCommerce част е 30 €/месец или 300 €/година. Безплатните плъгини влизат в цената; платените плъгини са на името на клиента и се плащат от него директно към доставчика. Поддръжката без такса остава за обикновените HTML сайтове с панел; месечната такса е само за скритата част на магазина. При сложен магазин поддръжката на скритата част е 40–50 €/месец. В поддръжката не влизат качване на нови продукти от студиото, дизайн промени и спешна намеса в събота вечер — те се уговарят отделно.
 
 В: Как тествате сайта на различни браузъри?
 О: Chrome, Firefox, Safari, Edge. Мобилно тестване включено стандартно.
@@ -326,7 +326,7 @@ Monthly Maintenance Cost,"0 EUR задължително","100–300 EUR"
 О: Кеширането помага, но не решава изцяло архитектурния overhead. Често се достига PageSpeed 70–85 с WP Rocket или подобни. HTML по-лесно достига много високи резултати при чиста имплементация; целта при MOVER Studio е 95–100 без гаранция.
 
 В: Кога HTML НЕ е подходящ и WordPress/друго е по-добро?
-О: Ценим честността повече от сделката. HTML не е правилният избор за membership сайтове с user login, за магазини с реална количка и плащания, или за платформи с десетки автори и daily публикуване. В тези случаи ще ти кажем директно — и ще спестим и на двама ни времето. За визитки, корпоративни сайтове, каталози и многолокационни проекти HTML с панел за редакция често е много силен избор.
+О: Ценим честността повече от сделката. Чистият статичен HTML сам по себе си не е правилният избор за membership сайтове с user login, магазини с реална количка и плащания или платформи с десетки автори и daily публикуване. За магазин с количка, плащания и акаунти предлагаме headless вариант: бърза HTML витрина отпред и скрит WordPress/WooCommerce отзад, от 1 500 € · поддръжка на скритата WordPress/WooCommerce част 30 €/месец или 300 €/година. За визитки, корпоративни сайтове, каталози и многолокационни проекти HTML с панел за редакция често е много силен избор.
 
 ---
 
@@ -394,14 +394,14 @@ MOVER Studio разработва HTML сайтове и SEO решения от
 
 Решението: сайтът е витрина — лека, бърза и ясна за Google. Собственикът получава ключ само за витрината: през Mover Admin панела сам сменя текстове, снимки, услуги, цени, телефон и работно време. Заглавията, които носят класирането, остават заключени, за да не може грешна редакция да счупи видимостта. Панелът е включен в пакета, но не е задължителен: предлагат се и обикновени HTML сайтове без панел, а ако клиентът предпочита, промените ги прави студиото.
 
-Планът: 1) пробвай панела без парола и виж истински пример; 2) MOVER Studio прави бързата HTML витрина; 3) редактираш сам или възлагаш промените на студиото. Цени: Визитка 400 € / 1–5 страници / 3–5 дни; корпоративен 1000 € / 5–15 страници / 10–14 дни; миграция от WordPress от 200 €; плащане 50/50 за стандартните пакети; домейн и хостинг на името на клиента; без месечна такса към студиото. Не се обещават позиции в Google; PageSpeed цел 95–100 при подходящи условия, не гаранция.
+Планът: 1) пробвай панела без парола и виж истински пример; 2) MOVER Studio прави бързата HTML витрина; 3) редактираш сам или възлагаш промените на студиото. Цени: Визитка 400 € / 1–5 страници / 3–5 дни; корпоративен 1000 € / 5–15 страници / 10–14 дни; миграция от WordPress от 200 €; плащане 50/50 за стандартните пакети; домейн и хостинг на името на клиента; поддръжката на обикновените HTML сайтове с панел е без такса; само скритата WordPress/WooCommerce част на headless магазин има поддръжка 30 €/месец или 300 €/година. Не се обещават позиции в Google; PageSpeed цел 95–100 при подходящи условия, не гаранция.
 
 ## Headless онлайн магазин
 
 Когато бизнесът има нужда от истински онлайн магазин с количка, плащания и акаунти или от голям блог, MOVER Studio предлага headless вариант: бърза HTML витрина отпред за скорост и класиране и скрит WordPress/WooCommerce отзад за продукти, поръчки, плащания и акаунти. Складът е зад затворена врата; посетителят и Google виждат бързата витрина.
 
 Страница: https://moverstudio.online/online-magazin-bez-baven-sait.html
-Цена на онлайн магазин: след разговор, според продуктите, плащанията, доставките и функциите. Не се посочва фиксирана цена за магазин, преди да се види обхватът.
+Цена на онлайн магазин: Headless онлайн магазинът е от 1 500 €. Поддръжката на скритата WordPress/WooCommerce част е 30 €/месец или 300 €/година. Безплатните плъгини влизат в цената; платените плъгини са на името на клиента и се плащат от него директно към доставчика. Поддръжката без такса остава за обикновените HTML сайтове с панел; месечната такса е само за скритата част на магазина.
 Пример за логиката, честно означен: MatiyHelp е клиент с друг собственик, Матю, с HTML сайт отпред и WordPress блог зад него. Това не е магазин; доказва модела „витрина отпред, двигател отзад“.
 За малко артикули пълен магазин може да не е нужен: бърз сайт с продукти и поръчки по телефон/Viber може да е достатъчен.
 
@@ -418,14 +418,14 @@ Problem: the customer searches Google on a phone. If the site opens slowly, cann
 
 Solution: the website is a shop window — light, fast and clear for Google. The owner gets the key only to the window: through the Mover Admin panel he changes texts, photos, services, prices, phone and working hours himself. Headings that carry rankings stay locked, so a wrong edit cannot break visibility. The panel is included but optional: plain HTML sites without a panel are also offered, and the studio can make changes if the client prefers.
 
-Plan: 1) try the panel without a password and see a real example; 2) MOVER Studio builds the fast HTML window; 3) edit it yourself or let the studio make changes. Prices: Vizitka 400 EUR / 1–5 pages / 3–5 days; Corporate 1000 EUR / 5–15 pages / 10–14 days; WordPress migration from 200 EUR; 50/50 payment for standard packages; domain and hosting in the client's name; no monthly studio fee. No Google ranking is promised; PageSpeed target 95–100 under suitable conditions, not a guarantee.
+Plan: 1) try the panel without a password and see a real example; 2) MOVER Studio builds the fast HTML window; 3) edit it yourself or let the studio make changes. Prices: Vizitka 400 EUR / 1–5 pages / 3–5 days; Corporate 1000 EUR / 5–15 pages / 10–14 days; WordPress migration from 200 EUR; 50/50 payment for standard packages; domain and hosting in the client's name; maintenance of ordinary HTML websites with the panel has no fee; only the hidden WordPress/WooCommerce part of a headless store has maintenance at €30/month or €300/year. No Google ranking is promised; PageSpeed target 95–100 under suitable conditions, not a guarantee.
 
 ## Headless online store
 
 When a business needs a real online store with cart, payments and accounts, or a large blog, MOVER Studio offers a headless option: a fast HTML shop window in front for speed and rankings, and hidden WordPress/WooCommerce behind it for products, orders, payments and accounts. The warehouse stays behind a closed door; visitors and Google see the fast window.
 
 Page: https://moverstudio.online/online-magazin-bez-baven-sait.html
-Online store price: after a conversation, depending on products, payments, delivery and functions. Do not quote a fixed store price before scope is known.
+Online store price: The headless online store starts at €1,500. Maintenance of the hidden WordPress/WooCommerce part is €30/month or €300/year. Free plugins are included; paid plugins are in the client’s name and paid by the client directly to the provider. No-fee maintenance remains for ordinary HTML websites with the panel; the monthly fee applies only to the hidden store part. For a complex store, maintenance of the hidden part is €40–50/month. Maintenance does not include uploading new products by the studio, design changes, or emergency intervention on Saturday evening — those are agreed separately.
 Honest example of the logic: MatiyHelp is a client with a different owner, Matyu, with an HTML site in front and a WordPress blog behind it. It is not a store; it proves the “window in front, engine behind” model.
 For a few items a full store may not be needed: a fast site with products and phone/Viber orders can be enough.
 
@@ -441,7 +441,7 @@ For a few items a full store may not be needed: a fast site with products and ph
 - Заключено: H1/hero заглавие и подзаглавие, title/meta description, заглавия на секции с ключови думи, URL адреси, schema (структурирани данни).
 - Ако MOVER Studio не е на разположение: клиентът получава всички файлове; домейнът и хостингът са на негово име; сайтът е статичен HTML и работи и без студиото; панелът е на хостинга на клиента; при редакция се пазят резервни копия на съдържанието — последните 10 версии; всеки разработчик може да поеме статичен HTML; забравена парола за панела се възстановява през достъпа до хостинга и файловете.
 - PageSpeed: посочваните 100/100 (и 100/100/100/100 Lighthouse) са измерени резултати за конкретни проекти при тест; целта за нови проекти е 95–100 при дефинирани условия, резултатът варира между тестове и не е гаранция. Не се обещават позиции в Google.
-- Цени непроменени, панелът е включен: Визитка 400 € (1–5 страници, 3–5 дни), корпоративен 1000 € (5–15 страници, 10–14 дни), плащане 50/50, домейн и хостинг на името на клиента, поддръжката е без такса (няма задължителен пакет за поддръжка).
+- Цени непроменени, панелът е включен: Визитка 400 € (1–5 страници, 3–5 дни), корпоративен 1000 € (5–15 страници, 10–14 дни), плащане 50/50, домейн и хостинг на името на клиента, поддръжката на обикновените HTML сайтове с панел е без такса (няма задължителен пакет за поддръжка); само скритата WordPress/WooCommerce част на headless магазин има поддръжка 30 €/месец или 300 €/година.
 - Пробно демо на панела без парола: https://demo.moverstudio.online/kalkulator-demo/#admin-demo
 - Кратко видео демо (30–45 сек) се подготвя; докато стане готово, демото без парола е доказателството — не се твърди, че видео вече има.
 
